@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html>
     <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>My Website</title>
     </head>
     <link rel="stylesheet" href="style.css"> 
@@ -180,7 +182,7 @@
         <section class="contact" id="contact">
                 <h2 class="heading">Contact <span>Me</span></h2>
                 
-                <form action="https://api.web3forms.com/submit" method="POST"">
+                <form action="https://api.web3forms.com/submit" method="POST">
                     <div class="in put-group">
                         <div class="input-box">
                             <input type="text" name="full_name" placeholder="Full Name" />
@@ -198,7 +200,7 @@
 
                     <div class="input-group-2">
                     
-                        <textarea name="" id="" cols="30"
+                        <textarea id="message" cols="30"
                         rows="10" name="your_message" placeholder="Your Message"></textarea>
                         <input type="hidden" name="access_key" value="342a9748-6194-4f1f-8370-679e7629733a">
                         <input type="submit" value="Send Messege" class="btn" >
@@ -245,6 +247,24 @@
         
 
 
+
+        <!-- Asisten AI (Claude) -->
+        <button class="chat-toggle" id="chat-toggle" aria-label="Buka chat AI">
+            <i class='bx bx-message-rounded-dots'></i>
+        </button>
+        <div class="chat-box" id="chat-box" hidden>
+            <div class="chat-header">
+                <span>Tanya AI tentang Yusril</span>
+                <button id="chat-close" aria-label="Tutup chat"><i class='bx bx-x'></i></button>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="chat-msg assistant">Halo! 👋 Saya asisten AI Yusril. Mau tahu apa tentang dia?</div>
+            </div>
+            <form class="chat-form" id="chat-form">
+                <input type="text" id="chat-input" placeholder="Tulis pertanyaan..." autocomplete="off" maxlength="2000" required>
+                <button type="submit" aria-label="Kirim"><i class='bx bxs-send'></i></button>
+            </form>
+        </div>
 
         <script src="script.js"></script>
 

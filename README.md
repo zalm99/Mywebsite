@@ -1,0 +1,24 @@
+# Website Portofolio Yusril + Asisten AI Claude
+
+Website statis (HTML/CSS/JS) dengan widget chat "Tanya AI tentang Yusril" yang memakai Claude API.
+
+## Struktur
+- `index.html`, `style.css`, `script.js` — tampilan website + widget chat
+- `api/chat.js` — backend (serverless function) yang memanggil Claude. API key hanya ada di server.
+- `server.js` — server lokal untuk mencoba di komputer sendiri
+
+## Menjalankan secara lokal
+1. Install Node.js 20+.
+2. `npm install`
+3. Salin `.env.example` menjadi `.env`, isi `ANTHROPIC_API_KEY` (buat di https://console.anthropic.com).
+4. `npm run dev` lalu buka http://localhost:3000
+
+## Deploy (Vercel)
+1. Import repo ini di https://vercel.com/new.
+2. Di Settings → Environment Variables tambahkan `ANTHROPIC_API_KEY`.
+3. Deploy. Vercel otomatis menyajikan file statis dan `api/chat.js` sebagai `/api/chat`.
+
+> Catatan: GitHub Pages hanya bisa file statis, jadi chat AI tidak akan jalan di sana — butuh hosting yang mendukung backend (Vercel, Netlify Functions, dll).
+
+## Mengubah kepribadian/isi asisten
+Edit `SYSTEM_PROMPT` di `api/chat.js` — tambahkan info proyek, pengalaman, dll.
