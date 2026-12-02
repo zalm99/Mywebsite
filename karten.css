@@ -1,4 +1,4 @@
-/* Halaman cetak Bildkarten. Dioptimalkan untuk A4, teks besar, warna tegas. */
+/* Bildkarten drucken: A4, große Schrift, klare Farben. */
 :root{
     --ink: #111827;
     --muted: #4b5563;

@@ -46,6 +46,13 @@ Halaman pribadi di `/studio` untuk membuat konten Instagram dengan tim AI:
 - Dilindungi password: tambahkan `STUDIO_PASSWORD` di Vercel → Environment Variables (Production), lalu Redeploy.
 - Isian (misalnya jadwal perjalanan) hanya disimpan di browser pemakai, tidak di repo atau server.
 
+## Praxis-Werkstatt (`/werkstatt`, Deutsch, öffentlich)
+Halaman komunitas untuk teman kelas & kolega HEP:
+- **Werkzeuge**: Bildkarten-Generator (`/karten`) dan Gliederung Praxisbesuch (template umum, tanpa data klien).
+- **Projekte teilen** dan **Feedback-Pinnwand**: kiriman masuk antrean dan baru tampil setelah disetujui di Studio → tab **Werkstatt**.
+- Perlindungan: centang wajib "tanpa data klien", honeypot anti-bot, batas 5 kiriman/jam per orang (IP disimpan sebagai hash), reaksi 👍 ❤️ 💡.
+- Data disimpan di **Upstash Redis** (Vercel → Storage). Variabel yang dibaca: `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN` atau `KV_REST_API_URL`/`KV_REST_API_TOKEN`. Tanpa itu: lokal memakai memori sementara, di Vercel tampil pesan "Datenbank ist noch nicht eingerichtet".
+
 ## Bildkarten (`/karten`)
 Halaman cetak kartu untuk Praxis: Bildkarten-Checkliste (4 bagian), Ampelkarten, dan Auftragskarte A5.
 - Teks bisa diedit langsung; foto dipilih dari perangkat, dikecilkan, dan disimpan **hanya di browser itu** (localStorage), tidak di-upload.

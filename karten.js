@@ -42,7 +42,7 @@ const store = {
     load() { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; } },
     save(data) {
         try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); return true; }
-        catch (e) { alert('Penyimpanan browser penuh. Coba pakai foto lebih sedikit, atau cetak sekarang tanpa menyimpan.'); return false; }
+        catch (e) { alert('Der Browser-Speicher ist voll. Bitte weniger Fotos verwenden oder jetzt drucken, ohne zu speichern.'); return false; }
     },
     clear() { try { localStorage.removeItem(STORE_KEY); } catch (e) { /* abaikan */ } },
 };
@@ -75,7 +75,7 @@ function editable(tag, className, id, fallback) {
 function photoBox(id, hint, className = 'photo') {
     const box = el('div', className);
     box.dataset.id = id;
-    box.title = 'Klik untuk memilih foto';
+    box.title = 'Klicken, um ein Foto auszuwählen';
     function render() {
         box.textContent = '';
         if (saved.photo[id]) {
@@ -124,7 +124,7 @@ photoInput.addEventListener('change', async () => {
         // Perbarui semua kotak dengan id yang sama
         document.querySelectorAll(`.photo[data-id="${id}"]`).forEach(b => b.render());
     } catch (e) {
-        alert('Foto tidak bisa dibuka. Coba format JPG atau PNG.');
+        alert('Das Foto konnte nicht geöffnet werden. Bitte JPG oder PNG verwenden.');
     }
 });
 
@@ -197,7 +197,7 @@ Object.values(options).forEach(input => input.addEventListener('change', applyOp
 
 document.getElementById('print').addEventListener('click', () => window.print());
 document.getElementById('reset').addEventListener('click', () => {
-    if (!confirm('Hapus semua foto dan teks yang sudah diubah dari browser ini?')) return;
+    if (!confirm('Alle Fotos und geänderten Texte aus diesem Browser löschen?')) return;
     store.clear();
     saved = { text: {}, photo: {} };
     build();

@@ -50,6 +50,7 @@
                 <button type="button" role="tab" class="team-tab" data-role="director" aria-selected="false"><i class='bx bx-camera-movie'></i><span>Sutradara</span></button>
                 <button type="button" role="tab" class="team-tab" data-role="assistant" aria-selected="false"><i class='bx bx-edit'></i><span>Asisten</span></button>
                 <button type="button" role="tab" class="team-tab" data-role="editor" aria-selected="false"><i class='bx bx-cut'></i><span>Editor</span></button>
+                <button type="button" role="tab" class="team-tab" data-role="moderation" aria-selected="false"><i class='bx bx-check-shield'></i><span>Werkstatt</span><b class="badge" id="pending-badge" hidden></b></button>
             </div>
 
             <!-- Manager -->
@@ -96,12 +97,24 @@
                 </ol>
             </section>
 
+            <!-- Moderasi Werkstatt -->
+            <section class="studio-card role-panel" data-panel="moderation" hidden>
+                <h2>🛡️ Moderasi Werkstatt</h2>
+                <p class="muted">Kiriman teman dari <a href="/werkstatt" target="_blank" rel="noopener">halaman Werkstatt</a> masuk ke sini dulu. Setujui hanya yang aman: <strong>tanpa data klien</strong> (nama, foto, diagnosis, alamat) dan tanpa spam.</p>
+                <p class="mod-demo" id="mod-demo" hidden>⚠️ Database belum diatur: kiriman hanya tersimpan sementara.</p>
+                <h3 class="mod-title">Menunggu persetujuan</h3>
+                <div class="mod-list" id="mod-pending"></div>
+                <h3 class="mod-title">Sudah tampil di Werkstatt</h3>
+                <div class="mod-list" id="mod-approved"></div>
+            </section>
+
             <!-- Alat Ausbildung -->
             <section class="studio-card">
                 <h2>🧩 Alat Ausbildung</h2>
                 <p class="muted">Alat bantu untuk praktik di Einrichtung. Data klien tidak pernah disimpan di website.</p>
                 <div class="studio-actions">
                     <a href="/karten" class="btn btn-outline"><i class='bx bx-printer'></i> Cetak Bildkarten &amp; Ampelkarten</a>
+                    <a href="/werkstatt" class="btn btn-outline"><i class='bx bx-wrench'></i> Buka Praxis-Werkstatt</a>
                 </div>
             </section>
 

@@ -10,6 +10,8 @@ if (fs.existsSync(".env") && typeof process.loadEnvFile === "function") process.
 
 const { default: chatHandler } = await import("./api/chat.js");
 const { default: studioHandler } = await import("./api/studio.js");
+const { default: werkstattHandler } = await import("./api/werkstatt.js");
+const { default: werkstattAdminHandler } = await import("./api/werkstatt-admin.js");
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
@@ -28,9 +30,11 @@ http
     const url = new URL(req.url, `http://${req.headers.host}`);
     if (url.pathname === "/api/chat") return chatHandler(req, res);
     if (url.pathname === "/api/studio") return studioHandler(req, res);
+    if (url.pathname === "/api/werkstatt") return werkstattHandler(req, res);
+    if (url.pathname === "/api/werkstatt-admin") return werkstattAdminHandler(req, res);
 
     let rel = url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname).slice(1);
-    if (rel === "studio" || rel === "karten") rel = rel + ".html"; // meniru cleanUrls di Vercel
+    if (["studio", "karten", "werkstatt"].includes(rel)) rel = rel + ".html"; // meniru cleanUrls di Vercel
     const file = path.join(root, rel);
     if (!file.startsWith(root) || rel.startsWith("api/") || rel.startsWith(".")) {
       res.statusCode = 403;

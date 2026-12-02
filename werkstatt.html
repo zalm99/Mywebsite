@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="de">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Praxis-Werkstatt | Yusril Rizal Mahenra</title>
+        <meta name="description" content="Praxis-Werkstatt für die HEP-Ausbildung: Bildkarten-Generator, Gliederung für den Praxisbesuch, Projekte und Feedback von Mitschüler*innen.">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+        <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="style.css">
+        <link rel="stylesheet" href="werkstatt.css">
+        <script>
+            document.documentElement.classList.add('js');
+            try { var savedTheme = localStorage.getItem('theme'); if (savedTheme) document.documentElement.dataset.theme = savedTheme; } catch (e) {}
+        </script>
+    </head>
+    <body>
+        <header class="header">
+            <a href="/" class="logo">Yusril Rizal <span>Mahenra</span></a>
+            <nav class="ws-nav" aria-label="Werkstatt">
+                <a href="#werkzeuge">Werkzeuge</a>
+                <a href="#projekte">Projekte</a>
+                <a href="#pinnwand">Pinnwand</a>
+            </nav>
+            <div class="header-right">
+                <a href="/" class="btn btn-ghost btn-sm"><i class='bx bx-home-alt'></i> Startseite</a>
+                <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Dunkelmodus umschalten"><i class='bx bx-moon'></i></button>
+            </div>
+        </header>
+
+        <!-- Hero -->
+        <section class="ws-hero">
+            <div class="hero-blobs" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="ws-hero-text">
+                <span class="eyebrow">HEP-Ausbildung · offen für alle</span>
+                <h1>Praxis-<span>Werkstatt</span></h1>
+                <p>Ein Ort zum Teilen: Werkzeuge und Vorlagen aus meiner Ausbildung zur Heilerziehungspflege, Projekte von Mitschüler*innen und Kolleg*innen und eine Pinnwand für euer Feedback.</p>
+                <div class="btn-group">
+                    <button type="button" class="btn" data-open="dlg-project"><i class='bx bx-share-alt'></i> Projekt teilen</button>
+                    <button type="button" class="btn btn-outline" data-open="dlg-feedback"><i class='bx bx-message-square-dots'></i> Feedback geben</button>
+                </div>
+            </div>
+            <div class="ws-hero-tiles" aria-hidden="true">
+                <span class="tile t1">🖼️</span>
+                <span class="tile t2">🚦</span>
+                <span class="tile t3">📋</span>
+                <span class="tile t4">🤝</span>
+                <span class="tile t5">💡</span>
+            </div>
+        </section>
+
+        <!-- Werkzeuge -->
+        <section id="werkzeuge" class="ws-section">
+            <h2 class="heading">Werk<span>zeuge</span></h2>
+            <div class="tool-grid">
+                <article class="tool-card">
+                    <span class="skill-icon"><i class='bx bx-images'></i></span>
+                    <h3>Bildkarten-Generator</h3>
+                    <p>Bildkarten-Checkliste, Ampelkarten und Auftragskarte in Leichter Sprache, groß und farbig zum Ausdrucken. Texte direkt bearbeiten, eigene Fotos einfügen. Alles bleibt nur in deinem Browser.</p>
+                    <a href="/karten" class="btn"><i class='bx bx-printer'></i> Generator öffnen</a>
+                </article>
+                <article class="tool-card">
+                    <span class="skill-icon"><i class='bx bx-list-check'></i></span>
+                    <h3>Gliederung Praxisbesuch</h3>
+                    <p>Eine bewährte Gliederung mit Leitfragen für die schriftliche Planung (ICF-Analyse, Hypothesen, SMART-Ziel, Ablaufplanung). Bitte an die Vorgaben eurer Schule anpassen.</p>
+                    <a href="#gliederung" class="btn btn-outline"><i class='bx bx-down-arrow-alt'></i> Zur Gliederung</a>
+                </article>
+            </div>
+
+            <div class="studio-like" id="gliederung">
+                <div class="gl-head">
+                    <h3>📋 Gliederung Praxisbesuch (Vorlage)</h3>
+                    <button type="button" class="btn btn-ghost btn-sm" id="copy-outline"><i class='bx bx-copy'></i> Als Text kopieren</button>
+                </div>
+                <p class="muted gl-note">Personen immer anonymisieren (z. B. „Herr X.“). Gesundheitsdaten nur aufnehmen, soweit sie für das Vorhaben wichtig sind.</p>
+                <div class="outline" id="outline"></div>
+            </div>
+        </section>
+
+        <!-- Projekte -->
+        <section id="projekte" class="ws-section ws-alt">
+            <h2 class="heading">Projekte der <span>Community</span></h2>
+            <p class="section-lead">Geteilt von Mitschüler*innen und Kolleg*innen. Lass dich inspirieren und reagiere mit 👍 ❤️ 💡</p>
+            <div class="filters" id="filters" role="toolbar" aria-label="Kategorie filtern"></div>
+            <div class="project-grid" id="project-grid"></div>
+            <div class="empty" id="projects-empty" hidden>
+                <span>🌱</span>
+                <p>Noch keine Projekte. Sei die erste Person, die etwas teilt!</p>
+                <button type="button" class="btn" data-open="dlg-project"><i class='bx bx-share-alt'></i> Projekt teilen</button>
+            </div>
+        </section>
+
+        <!-- Pinnwand -->
+        <section id="pinnwand" class="ws-section">
+            <h2 class="heading">Feedback-<span>Pinnwand</span></h2>
+            <p class="section-lead">Was hat dir geholfen? Was fehlt noch? Ich freue mich über jede Nachricht.</p>
+            <div class="board" id="board"></div>
+            <div class="empty" id="board-empty" hidden>
+                <span>📌</span>
+                <p>Die Pinnwand ist noch leer.</p>
+                <button type="button" class="btn btn-outline" data-open="dlg-feedback"><i class='bx bx-message-square-dots'></i> Feedback geben</button>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <p class="ws-footer-note">Alle Beiträge werden vor der Veröffentlichung geprüft. Bitte keine personenbezogenen Daten von Klient*innen teilen.</p>
+            <p class="copyright">© Yusril Rizal Mahenra · <a href="/">Startseite</a> · <a href="/#contact">Kontakt</a></p>
+        </footer>
+
+        <!-- Dialog: Projekt teilen -->
+        <dialog class="ws-dialog" id="dlg-project">
+            <form class="ws-form" data-type="project">
+                <div class="dlg-head">
+                    <h3>📂 Projekt teilen</h3>
+                    <button type="button" class="dlg-close" data-close aria-label="Schließen"><i class='bx bx-x'></i></button>
+                </div>
+                <label>Titel *<input name="title" maxlength="80" required placeholder="z. B. Bildkarten für den Einkauf"></label>
+                <label>Kategorie
+                    <select name="category" id="category-select"></select>
+                </label>
+                <label>Beschreibung *<textarea name="description" maxlength="600" rows="4" required placeholder="Worum geht es? Für wen ist es hilfreich?"></textarea></label>
+                <label>Link (optional)<input name="link" type="url" placeholder="https://… (z. B. Google Drive, OneDrive, Padlet)"></label>
+                <label>Dein Name (optional)<input name="name" maxlength="40" placeholder="Vorname oder Spitzname"></label>
+                <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+                <label class="consent"><input type="checkbox" name="noClientData" required> Mein Beitrag enthält <strong>keine personenbezogenen Daten von Klient*innen</strong> (keine Namen, Fotos, Diagnosen oder Adressen).</label>
+                <p class="form-status" role="status" aria-live="polite"></p>
+                <button type="submit" class="btn"><i class='bx bx-send'></i> Einreichen</button>
+                <p class="muted small">Dein Beitrag erscheint, nachdem ich ihn geprüft habe.</p>
+            </form>
+        </dialog>
+
+        <!-- Dialog: Feedback -->
+        <dialog class="ws-dialog" id="dlg-feedback">
+            <form class="ws-form" data-type="feedback">
+                <div class="dlg-head">
+                    <h3>💬 Feedback geben</h3>
+                    <button type="button" class="dlg-close" data-close aria-label="Schließen"><i class='bx bx-x'></i></button>
+                </div>
+                <label>Worum geht es?
+                    <select name="topic" id="topic-select"></select>
+                </label>
+                <label>Nachricht *<textarea name="message" maxlength="600" rows="5" required placeholder="Was war hilfreich? Was kann ich verbessern?"></textarea></label>
+                <label>Dein Name (optional)<input name="name" maxlength="40" placeholder="Vorname oder Spitzname"></label>
+                <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+                <label class="consent"><input type="checkbox" name="noClientData" required> Meine Nachricht enthält <strong>keine personenbezogenen Daten von Klient*innen</strong>.</label>
+                <p class="form-status" role="status" aria-live="polite"></p>
+                <button type="submit" class="btn"><i class='bx bx-send'></i> Absenden</button>
+                <p class="muted small">Dein Feedback erscheint nach meiner Prüfung auf der Pinnwand.</p>
+            </form>
+        </dialog>
+
+        <button type="button" class="to-top" id="to-top" aria-label="Nach oben"><i class='bx bx-up-arrow-alt'></i></button>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <script src="werkstatt.js"></script>
+    </body>
+</html>

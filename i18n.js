@@ -261,6 +261,16 @@ const TRANSLATIONS = {
     "de": "Privater Bereich, Passwort erforderlich",
     "id": "Area pribadi, butuh password"
   },
+  "nav.werkstatt": {
+    "en": "Werkstatt",
+    "de": "Werkstatt",
+    "id": "Werkstatt"
+  },
+  "nav.new": {
+    "en": "New",
+    "de": "Neu",
+    "id": "Baru"
+  },
   "nav.office": {
     "en": "AI Office",
     "de": "KI-Büro",

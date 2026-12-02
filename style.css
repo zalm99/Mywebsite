@@ -171,9 +171,9 @@ img{
 }
 #navbar a{
     position: relative;
-    font-size: 1.6rem;
+    font-size: 1.5rem;
     font-weight: 500;
-    margin-left: 2.6rem;
+    margin-left: 2rem;
     color: var(--muted);
     white-space: nowrap;
     transition: color 0.25s ease;
@@ -1278,7 +1278,7 @@ section{
 }
 
 /* ---------- Responsif ---------- */
-@media (max-width: 1280px){
+@media (max-width: 1360px){
     #menu-icon{
         display: block;
     }
@@ -1431,4 +1431,22 @@ section{
 }
 .contact-info b{
     font-weight: inherit;
+}
+
+/* Link menu ke Praxis-Werkstatt */
+.nav-new{
+    display: inline-block;
+    margin-left: 0.3rem;
+    padding: 0.1rem 0.7rem;
+    border-radius: 99rem;
+    background: var(--accent);
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    vertical-align: 0.15em;
+}
+#navbar a.nav-werkstatt{
+    color: var(--primary);
+    font-weight: 600;
 }
