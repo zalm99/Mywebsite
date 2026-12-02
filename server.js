@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 if (fs.existsSync(".env") && typeof process.loadEnvFile === "function") process.loadEnvFile(".env");
 
 const { default: chatHandler } = await import("./api/chat.js");
+const { default: studioHandler } = await import("./api/studio.js");
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
@@ -26,8 +27,10 @@ http
   .createServer(async (req, res) => {
     const url = new URL(req.url, `http://${req.headers.host}`);
     if (url.pathname === "/api/chat") return chatHandler(req, res);
+    if (url.pathname === "/api/studio") return studioHandler(req, res);
 
-    const rel = url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname).slice(1);
+    let rel = url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname).slice(1);
+    if (rel === "studio") rel = "studio.html"; // meniru cleanUrls di Vercel
     const file = path.join(root, rel);
     if (!file.startsWith(root) || rel.startsWith("api/") || rel.startsWith(".")) {
       res.statusCode = 403;

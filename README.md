@@ -39,5 +39,12 @@ Tombol ID / EN / DE di header mengganti bahasa. Pilihan pengunjung disimpan di b
 - Elemen yang diterjemahkan ditandai `data-i18n="kunci"` (isi), `data-i18n-placeholder`, `data-i18n-value`, atau `data-i18n-aria`.
 - Kata-kata animasi "I'm a ..." per bahasa ada di kunci `home.roles` di `i18n.js` (dipisah dengan `|`).
 
+## Studio (kantor AI pribadi)
+Halaman pribadi di `/studio` untuk membuat konten Instagram dengan tim AI:
+- **Manager**: rencana & kalender konten · **Sutradara**: shot list + naskah · **Asisten**: caption Indonesia + Jerman & hashtag · **Editor**: segera hadir (Tahap 2).
+- Semua mengikuti "Gaya Video Yusril" (`STYLE_GUIDE` di `api/studio.js`).
+- Dilindungi password: tambahkan `STUDIO_PASSWORD` di Vercel → Environment Variables (Production), lalu Redeploy.
+- Isian (misalnya jadwal perjalanan) hanya disimpan di browser pemakai, tidak di repo atau server.
+
 ## Mengubah kepribadian/isi asisten
 Edit `SYSTEM_PROMPT` di `api/chat.js` — tambahkan info proyek, pengalaman, dll.
