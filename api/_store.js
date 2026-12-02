@@ -1,4 +1,4 @@
-// Penyimpanan data Werkstatt di Upstash Redis (lewat REST API).
+// Penyimpanan data di Redis: Upstash lewat REST API, atau Redis biasa lewat REDIS_URL.
 // File diawali "_" sehingga Vercel tidak menjadikannya endpoint.
 // Tanpa konfigurasi Redis (misalnya saat development lokal), data disimpan
 // sementara di memori dan hilang saat server dimatikan.
@@ -14,8 +14,28 @@ function findEnv(suffixes) {
 }
 const URL_ = findEnv(["UPSTASH_REDIS_REST_URL", "KV_REST_API_URL"]);
 const TOKEN = findEnv(["UPSTASH_REDIS_REST_TOKEN", "KV_REST_API_TOKEN"]);
+// Alternatif: koneksi Redis langsung (mis. Redis dari Vercel Marketplace -> REDIS_URL)
+const REDIS_URL = URL_ && TOKEN ? undefined : findEnv(["REDIS_URL", "KV_URL"]);
 
-export const usingMemory = !(URL_ && TOKEN);
+export const usingMemory = !(URL_ && TOKEN) && !REDIS_URL;
+
+// Klien Redis dipakai ulang antar permintaan selama fungsi serverless masih hidup
+let redisClientPromise = null;
+async function getRedisClient() {
+  if (!redisClientPromise) {
+    redisClientPromise = (async () => {
+      const { createClient } = await import("redis");
+      const client = createClient({ url: REDIS_URL, socket: { connectTimeout: 5000 } });
+      client.on("error", (err) => console.error("Redis error:", err.message));
+      await client.connect();
+      return client;
+    })().catch((err) => {
+      redisClientPromise = null; // coba sambung lagi di permintaan berikutnya
+      throw err;
+    });
+  }
+  return redisClientPromise;
+}
 
 // ---------- Penyimpanan sementara di memori (hanya untuk lokal) ----------
 const mem = new Map();
@@ -56,6 +76,12 @@ export async function pipeline(commands) {
     throw err;
   }
   if (usingMemory) return commands.map((c) => runMemory(c.map(String)));
+  if (REDIS_URL) {
+    const client = await getRedisClient();
+    const multi = client.multi();
+    commands.forEach((c) => multi.addCommand(c.map(String)));
+    return multi.exec();
+  }
   const res = await fetch(`${URL_}/pipeline`, {
     method: "POST",
     headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
