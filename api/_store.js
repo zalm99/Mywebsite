@@ -37,6 +37,9 @@ function runMemory([cmd, key, ...args]) {
     case "LREM": { const l = memGet(key) || []; const n = l.filter((x) => x !== args[1]); mem.set(key, n); return l.length - n.length; }
     case "HINCRBY": { const h = memGet(key) || {}; h[args[0]] = (h[args[0]] || 0) + Number(args[1]); mem.set(key, h); return h[args[0]]; }
     case "HGETALL": { const h = memGet(key) || {}; return Object.entries(h).flat().map(String); }
+    case "HSET": { const h = memGet(key) || {}; for (let i = 0; i + 1 < args.length; i += 2) h[args[i]] = args[i + 1]; mem.set(key, h); return 1; }
+    case "HDEL": { const h = memGet(key) || {}; let n = 0; for (const f of args) { if (f in h) { delete h[f]; n++; } } mem.set(key, h); return n; }
+    case "HLEN": { const h = memGet(key) || {}; return Object.keys(h).length; }
     case "MGET": return [key, ...args].map((k) => memGet(k) ?? null);
     default: throw new Error("Perintah memori tidak didukung: " + cmd);
   }
@@ -75,5 +78,14 @@ export async function cmd(...args) {
 export function pairsToObject(arr) {
   const out = {};
   for (let i = 0; i + 1 < (arr || []).length; i += 2) out[arr[i]] = Number(arr[i + 1]);
+  return out;
+}
+
+// HGETALL dengan nilai JSON -> array objek
+export function pairsToJsonList(arr) {
+  const out = [];
+  for (let i = 0; i + 1 < (arr || []).length; i += 2) {
+    try { out.push(JSON.parse(arr[i + 1])); } catch { /* lewati data rusak */ }
+  }
   return out;
 }

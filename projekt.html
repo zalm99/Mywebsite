@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="de">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="robots" content="noindex, nofollow">
+        <title>Projektraum Frühlingsfest</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+        <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="style.css">
+        <link rel="stylesheet" href="studio.css">
+        <link rel="stylesheet" href="projekt.css">
+        <script>
+            document.documentElement.classList.add('js');
+            try { var savedTheme = localStorage.getItem('theme'); if (savedTheme) document.documentElement.dataset.theme = savedTheme; } catch (e) {}
+        </script>
+    </head>
+    <body class="studio">
+        <header class="header scrolled">
+            <a href="/projekt" class="logo">🌷 Projekt<span>raum</span></a>
+            <div class="header-right">
+                <label class="me-select" id="me-wrap" hidden><span>Ich bin</span><select id="me"></select></label>
+                <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Dunkelmodus umschalten"><i class='bx bx-moon'></i></button>
+                <button type="button" class="btn btn-outline btn-sm" id="logout" hidden aria-label="Abmelden"><i class='bx bx-log-out'></i><span class="logout-text">Abmelden</span></button>
+            </div>
+        </header>
+
+        <!-- Login -->
+        <main class="studio-main" id="login-view">
+            <form class="studio-card login-card" id="login-form">
+                <span class="skill-icon"><i class='bx bx-lock-alt'></i></span>
+                <h1>Projektraum Frühlingsfest</h1>
+                <p class="muted">Nur für unser Projektteam. Bitte das Team-Passwort eingeben.</p>
+                <input type="password" id="password" placeholder="Team-Passwort" autocomplete="current-password" required>
+                <button type="submit" class="btn">Öffnen</button>
+                <p class="form-status" id="login-status" role="status" aria-live="polite"></p>
+            </form>
+        </main>
+
+        <!-- App -->
+        <main class="studio-main pj-main" id="app" hidden>
+            <section class="pj-hero">
+                <div>
+                    <h1>Frühlingsfest <span id="hero-title-sub"></span></h1>
+                    <p class="muted" id="hero-meta">Gemeinsam mit fünf Klient:innen geplant.</p>
+                </div>
+                <div class="countdown" id="countdown">
+                    <strong id="cd-days">–</strong>
+                    <span id="cd-label">Tage bis zum Fest</span>
+                </div>
+            </section>
+
+            <div class="pj-privacy">🔒 Klient:innen nur mit Kürzel (A–E) eintragen, keine Namen, Fotos oder Diagnosen.</div>
+
+            <nav class="team-tabs pj-tabs" role="tablist">
+                <button type="button" role="tab" class="team-tab active" data-tab="overview"><i class='bx bx-grid-alt'></i><span>Übersicht</span></button>
+                <button type="button" role="tab" class="team-tab" data-tab="tasks"><i class='bx bx-task'></i><span>Aufgaben</span><b class="badge" id="badge-tasks" hidden></b></button>
+                <button type="button" role="tab" class="team-tab" data-tab="budget"><i class='bx bx-cart'></i><span>Material</span></button>
+                <button type="button" role="tab" class="team-tab" data-tab="ideas"><i class='bx bx-bulb'></i><span>Ideen</span></button>
+                <button type="button" role="tab" class="team-tab" data-tab="notes"><i class='bx bx-notepad'></i><span>Protokolle</span></button>
+            </nav>
+
+            <!-- Übersicht -->
+            <section class="pj-panel" data-panel="overview">
+                <div class="pj-grid">
+                    <div class="studio-card">
+                        <h2>📊 Stand</h2>
+                        <div class="stat-row">
+                            <div class="mini-stat"><strong id="st-open">0</strong><span>Aufgaben offen</span></div>
+                            <div class="mini-stat"><strong id="st-done">0</strong><span>erledigt</span></div>
+                            <div class="mini-stat"><strong id="st-budget">0 €</strong><span>ausgegeben</span></div>
+                        </div>
+                        <div class="progress"><div class="progress-bar" id="phase-progress"></div></div>
+                        <p class="muted small" id="phase-progress-label">0 % der Projektphasen erledigt</p>
+                    </div>
+                    <form class="studio-card" id="settings-form">
+                        <h2>⚙️ Eckdaten</h2>
+                        <label>Datum des Festes<input type="date" name="festDate"></label>
+                        <label>Ort / Einrichtung (allgemein)<input name="place" maxlength="80" placeholder="z. B. Garten der Wohngruppe"></label>
+                        <label>Budget in €<input type="number" name="budget" min="0" step="1" placeholder="z. B. 150"></label>
+                        <fieldset class="team-names">
+                            <legend>Team (Vornamen)</legend>
+                            <input name="team0" maxlength="30" placeholder="Name 1">
+                            <input name="team1" maxlength="30" placeholder="Name 2">
+                            <input name="team2" maxlength="30" placeholder="Name 3">
+                            <input name="team3" maxlength="30" placeholder="Name 4">
+                        </fieldset>
+                        <label>Projektziel (SMART)<textarea name="goal" rows="4" maxlength="1200" placeholder="Was wollen wir bis wann mit den Klient:innen erreichen?"></textarea></label>
+                        <button type="submit" class="btn btn-sm"><i class='bx bx-save'></i> Speichern</button>
+                    </form>
+                </div>
+                <div class="studio-card">
+                    <h2>🧭 Projektphasen</h2>
+                    <p class="muted small">Nach dem Informationsblatt „Projektarbeit“. Abhaken, was erledigt ist.</p>
+                    <div class="phases" id="phases"></div>
+                </div>
+            </section>
+
+            <!-- Aufgaben -->
+            <section class="pj-panel" data-panel="tasks" hidden>
+                <form class="studio-card pj-form" id="task-form">
+                    <h2>➕ Neue Aufgabe</h2>
+                    <div class="form-row">
+                        <input name="title" maxlength="140" placeholder="Was ist zu tun?" required>
+                        <select name="who"></select>
+                        <input type="date" name="due" aria-label="Bis wann">
+                        <select name="phase"></select>
+                    </div>
+                    <label class="inline-check"><input type="checkbox" name="withClients"> gemeinsam mit Klient:innen (Partizipation)</label>
+                    <button type="submit" class="btn btn-sm"><i class='bx bx-plus'></i> Hinzufügen</button>
+                </form>
+                <div class="board-cols">
+                    <div class="col" data-status="open"><h3>📌 Offen <span class="count"></span></h3><div class="col-list"></div></div>
+                    <div class="col" data-status="doing"><h3>⏳ In Arbeit <span class="count"></span></h3><div class="col-list"></div></div>
+                    <div class="col" data-status="done"><h3>✅ Erledigt <span class="count"></span></h3><div class="col-list"></div></div>
+                </div>
+            </section>
+
+            <!-- Material & Budget -->
+            <section class="pj-panel" data-panel="budget" hidden>
+                <form class="studio-card pj-form" id="budget-form">
+                    <h2>🛒 Material &amp; Kosten</h2>
+                    <div class="form-row">
+                        <input name="name" maxlength="100" placeholder="Was? (z. B. Tulpen, Becher)" required>
+                        <input type="number" name="qty" min="1" step="1" value="1" aria-label="Menge">
+                        <input type="number" name="price" min="0" step="0.01" placeholder="Preis/Stück €" aria-label="Preis pro Stück">
+                        <select name="who"></select>
+                    </div>
+                    <button type="submit" class="btn btn-sm"><i class='bx bx-plus'></i> Hinzufügen</button>
+                </form>
+                <div class="studio-card">
+                    <div class="budget-summary" id="budget-summary"></div>
+                    <div class="budget-list" id="budget-list"></div>
+                </div>
+            </section>
+
+            <!-- Ideen -->
+            <section class="pj-panel" data-panel="ideas" hidden>
+                <form class="studio-card pj-form" id="idea-form">
+                    <h2>💡 Idee oder Wunsch</h2>
+                    <div class="form-row">
+                        <input name="text" maxlength="200" placeholder="z. B. Blumen-Töpfe bemalen, Frühlingsquiz, Waffeln backen" required>
+                        <select name="from"></select>
+                    </div>
+                    <button type="submit" class="btn btn-sm"><i class='bx bx-plus'></i> Hinzufügen</button>
+                    <p class="muted small">Tipp: Wünsche der Klient:innen hier mit Kürzel eintragen, z. B. „Wunsch von Klient:in B“. So wird Partizipation sichtbar.</p>
+                </form>
+                <div class="idea-list" id="idea-list"></div>
+            </section>
+
+            <!-- Protokolle -->
+            <section class="pj-panel" data-panel="notes" hidden>
+                <div class="studio-card">
+                    <h2>📝 Besprechung zusammenfassen</h2>
+                    <p class="muted">Notizen oder einen kopierten WhatsApp-Chat einfügen. Die KI erstellt Zusammenfassung, Beschlüsse, offene Fragen und Aufgaben. Der eingefügte Originaltext wird <strong>nicht gespeichert</strong>.</p>
+                    <p class="pj-warn">⚠️ Nur mit Zustimmung des Teams einfügen. Keine Namen oder Daten von Klient:innen.</p>
+                    <textarea id="note-input" rows="8" maxlength="12000" placeholder="Text hier einfügen …"></textarea>
+                    <div class="studio-actions">
+                        <button type="button" class="btn" id="summarize"><i class='bx bx-bot'></i> Mit KI zusammenfassen</button>
+                        <button type="button" class="btn btn-outline" id="save-plain"><i class='bx bx-save'></i> Als Notiz speichern (ohne KI)</button>
+                    </div>
+                    <p class="form-status" id="note-status" role="status" aria-live="polite"></p>
+                </div>
+                <div class="note-list" id="note-list"></div>
+            </section>
+        </main>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <script src="projekt.js"></script>
+    </body>
+</html>
