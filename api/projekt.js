@@ -5,6 +5,8 @@
 //   { password, action: "remove", collection, id }        -> hapus item
 //   { password, action: "settings", settings }            -> simpan pengaturan proyek
 //   { password, action: "summarize", text, author }       -> AI merangkum catatan rapat
+//   { password, action: "presentation", minutes }         -> AI membuat presentasi dari data proyek
+//   { password, action: "savePresentation", presentation } -> simpan hasil edit presentasi
 import Anthropic from "@anthropic-ai/sdk";
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { cmd, pipeline, pairsToJsonList } from "./_store.js";
@@ -29,7 +31,7 @@ function sameSecret(a, b) {
 
 // Bersihkan item: hanya string/number/boolean/objek sederhana, panjang dibatasi
 function sanitize(value, depth = 0) {
-  if (depth > 3) return null;
+  if (depth > 6) return null; // presentasi: objek > slides > slide > bullets > teks
   if (typeof value === "string") return value.slice(0, 2000);
   if (typeof value === "number") return Number.isFinite(value) ? value : 0;
   if (typeof value === "boolean" || value === null) return value;
@@ -66,6 +68,79 @@ const SUMMARY_SCHEMA = {
   },
 };
 
+const PRESENTATION_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["title", "subtitle", "slides"],
+  properties: {
+    title: { type: "string" },
+    subtitle: { type: "string" },
+    slides: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["title", "emoji", "bullets", "speaker", "notes"],
+        properties: {
+          title: { type: "string" },
+          emoji: { type: "string" },
+          bullets: { type: "array", items: { type: "string" } },
+          speaker: { type: "string" },
+          notes: { type: "string" },
+        },
+      },
+    },
+  },
+};
+
+const PHASE_LABELS = {
+  idee: "Projektidee", planung: "Projektplanung", durchfuehrung: "Projektdurchführung",
+  abschluss: "Projektabschluss", auswertung: "Projektauswertung",
+};
+
+// Ringkas semua data proyek menjadi teks untuk AI (tanpa id/teknis)
+function projectDigest(d) {
+  const s = d.settings || {};
+  const phaseDone = Object.entries(s.phases || {}).filter(([, v]) => v).map(([k]) => k);
+  const phases = Object.entries(PHASE_LABELS).map(([key, label]) => {
+    const n = phaseDone.filter((k) => k.startsWith(key + "-")).length;
+    return `${label}: ${n} Teilschritte abgehakt`;
+  });
+  const lines = [
+    `Teammitglieder: ${(s.team || []).filter(Boolean).join(", ") || "[unbekannt]"}`,
+    `Fest-Datum: ${s.festDate || "[offen]"} · Ort: ${s.place || "[offen]"} · Budget: ${s.budget ?? "[offen]"} €`,
+    `Projektziel: ${s.goal || "[noch nicht formuliert]"}`,
+    `Projektphasen: ${phases.join("; ")}`,
+    "",
+    "AUFGABEN:",
+    ...d.tasks.map((t) => `- [${t.status || "open"}] ${t.title}${t.who ? " (" + t.who + ")" : ""}${t.due ? " bis " + t.due : ""}${t.phase ? " · " + t.phase : ""}${t.withClients ? " · gemeinsam mit Klient:innen" : ""}`),
+    "",
+    "MATERIAL & KOSTEN:",
+    ...d.budget.map((b) => `- ${b.qty} × ${b.name}: ${(b.qty * b.price).toFixed(2)} €${b.bought ? " (gekauft)" : ""}${b.who ? " · " + b.who : ""}`),
+    `Summe geplant: ${d.budget.reduce((a, b) => a + b.qty * b.price, 0).toFixed(2)} €`,
+    "",
+    "IDEEN & WÜNSCHE (Stimmen):",
+    ...d.ideas.map((i) => `- ${i.text} · von ${i.from || "?"} · ${(i.votes || []).length} Stimmen`),
+    "",
+    "PROTOKOLLE:",
+    ...d.notes.map((n) => `- ${String(n.createdAt).slice(0, 10)}: ${n.summary}${(n.decisions || []).length ? " | Beschlüsse: " + n.decisions.join("; ") : ""}${(n.openQuestions || []).length ? " | Offene Fragen: " + n.openQuestions.join("; ") : ""}`),
+  ];
+  return lines.join("\n").slice(0, 20000);
+}
+
+function presentationSystem(minutes) {
+  return `Du erstellst eine Präsentation für ein Team von vier Auszubildenden der Heilerziehungspflege (IWK Berufskolleg). Sie stellen ihre Projektarbeit „Frühlingsfest mit fünf Klient:innen“ im Kurs vor. Dauer: höchstens ${minutes} Minuten.
+Orientiere dich an den Projektphasen des Informationsblatts: Projektidee (Bedarf, Ideen, Ziele) → Projektplanung (Ziele konkretisieren, Aufgaben verteilen, Zeitplan, Material und Kosten) → Durchführung (Maßnahmen, Koordination, Probleme lösen) → Abschluss → Auswertung (Wurden die Ziele erreicht? Was lief gut? Was sollte beim nächsten Mal verändert werden?). Zeige ausdrücklich, wie Selbstbestimmung, Partizipation, Inklusion und Empowerment der Klient:innen umgesetzt wurden.
+Regeln:
+- ${Math.round(minutes * 0.75)} bis ${minutes} Folien, erste Folie = Titel, letzte Folie = Fazit/Dank.
+- Pro Folie höchstens 5 kurze Stichpunkte (je höchstens 12 Wörter), dazu ein passendes Emoji.
+- "speaker": verteile die Folien gleichmäßig auf die Teammitglieder (Name genau wie angegeben).
+- "notes": 2–4 Sätze Sprechertext in einfacher, natürlicher Sprache, die die Person vortragen kann.
+- Verwende NUR Fakten aus den Projektdaten. Wo Informationen fehlen (z. B. Ergebnisse der Auswertung), schreibe einen Platzhalter in eckigen Klammern, z. B. „[ergänzen: Wie haben die Klient:innen reagiert?]“. Erfinde keine Ergebnisse.
+- Klient:innen nur als „Klient:in A–E“, niemals mit Namen, Diagnosen oder Fotos.
+- Sprache: Deutsch.`;
+}
+
 function summarySystem(settings) {
   const team = (settings.team || []).filter(Boolean).join(", ") || "unbekannt";
   return `Du bist die Projektassistenz eines Teams von vier Auszubildenden der Heilerziehungspflege (IWK, Fachschule). Das Team plant ein Frühlingsfest gemeinsam mit fünf Klient:innen einer Einrichtung. Teammitglieder: ${team}. Fest-Datum: ${settings.festDate || "noch offen"}.
@@ -78,10 +153,17 @@ Erfinde nichts, was nicht im Text steht. Nenne Klient:innen nur mit Kürzel (z. 
 }
 
 async function loadAll() {
-  const results = await pipeline([["GET", `${NS}:settings`], ...COLLECTIONS.map((c) => ["HGETALL", `${NS}:${c}`])]);
-  const data = { settings: results[0] ? JSON.parse(results[0]) : {} };
+  const results = await pipeline([
+    ["GET", `${NS}:settings`],
+    ["GET", `${NS}:presentation`],
+    ...COLLECTIONS.map((c) => ["HGETALL", `${NS}:${c}`]),
+  ]);
+  const data = {
+    settings: results[0] ? JSON.parse(results[0]) : {},
+    presentation: results[1] ? JSON.parse(results[1]) : null,
+  };
   COLLECTIONS.forEach((c, i) => {
-    data[c] = pairsToJsonList(results[i + 1]).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+    data[c] = pairsToJsonList(results[i + 2]).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
   });
   return data;
 }
@@ -165,6 +247,37 @@ export default async function handler(req, res) {
       });
       await cmd("HSET", `${NS}:notes`, note.id, JSON.stringify(note));
       return sendJson(res, 200, { ok: true, note });
+    }
+
+    if (body.action === "presentation") {
+      const minutes = [10, 15, 20].includes(Number(body.minutes)) ? Number(body.minutes) : 15;
+      const d = await loadAll();
+      const response = await client.messages.create({
+        model: "claude-opus-5-5",
+        max_tokens: 12000,
+        output_config: { effort: "medium", format: { type: "json_schema", schema: PRESENTATION_SCHEMA } },
+        system: presentationSystem(minutes),
+        messages: [{ role: "user", content: "Projektdaten:\n" + projectDigest(d) }],
+      });
+      if (response.stop_reason === "refusal") return sendJson(res, 200, { error: "Die KI konnte keine Präsentation erstellen." });
+      if (response.stop_reason === "max_tokens") return sendJson(res, 502, { error: "Präsentation zu lang. Bitte erneut versuchen." });
+      let pres;
+      try {
+        pres = JSON.parse(response.content.filter((b) => b.type === "text").map((b) => b.text).join(""));
+      } catch {
+        return sendJson(res, 502, { error: "Die KI-Antwort war unvollständig. Bitte erneut versuchen." });
+      }
+      pres = sanitize({ ...pres, minutes, createdAt: new Date().toISOString() });
+      await cmd("SET", `${NS}:presentation`, JSON.stringify(pres));
+      return sendJson(res, 200, { ok: true, presentation: pres });
+    }
+
+    if (body.action === "savePresentation") {
+      const pres = sanitize(body.presentation || {});
+      const json = JSON.stringify(pres);
+      if (json.length > 60000) return sendJson(res, 400, { error: "Präsentation zu groß." });
+      await cmd("SET", `${NS}:presentation`, json);
+      return sendJson(res, 200, { ok: true });
     }
 
     return sendJson(res, 400, { error: "Unbekannte Aktion." });

@@ -62,6 +62,8 @@ Ruang kerja tim (4 orang) untuk Projektarbeit IWK, disusun mengikuti 5 Projektph
 - **Protokolle**: tempel catatan/chat WA → Claude merangkum keputusan, pertanyaan terbuka, dan tugas (bisa langsung diambil jadi Aufgabe). Teks asli tidak disimpan.
 - Dilindungi `FRUEHLINGSFEST_PASSWORD` (atau `PROJEKT_PASSWORD`) di Vercel → Environment Variables. Data di Upstash Redis (namespace `pj:fs:`). Halaman diperbarui otomatis tiap 20 detik.
 - Klient:innen hanya dengan kode A–E, tanpa nama, foto, atau diagnosis.
+- **Präsentation**: AI membuat presentasi (10/15/20 menit) dari semua data proyek mengikuti Projektphasen IWK, dengan poin, teks pembicara, dan pembagian ke 4 anggota tim. Info yang belum ada ditandai kuning `[ergänzen: …]`. Bisa diedit langsung, dipresentasikan layar penuh (panah kiri/kanan, `N` = teks pembicara, Esc = keluar), dan disimpan sebagai PDF (satu slide per halaman, opsional dengan teks pembicara).
+- Halaman utama punya banner "Frühlingsfest" (3 bahasa) dan link footer ke `/projekt`.
 
 ## Bildkarten (`/karten`)
 Halaman cetak kartu untuk Praxis: Bildkarten-Checkliste (4 bagian), Ampelkarten, dan Auftragskarte A5.

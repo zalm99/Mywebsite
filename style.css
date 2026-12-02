@@ -1632,3 +1632,88 @@ section{
     white-space: nowrap;
     transition: opacity 0.4s ease;
 }
+
+/* ---------- Banner Projektraum Frühlingsfest ---------- */
+.pj-banner-wrap{
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+}
+.pj-banner{
+    position: relative;
+    max-width: 120rem;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 3rem;
+    align-items: center;
+    padding: 3rem 4rem;
+    border-radius: 2.6rem;
+    color: #fff;
+    background:
+        radial-gradient(circle at 10% 20%, rgba(250, 204, 21, 0.45), transparent 35%),
+        radial-gradient(circle at 90% 90%, rgba(244, 114, 182, 0.45), transparent 40%),
+        linear-gradient(120deg, #16a34a, #0f766e);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+.js .pj-banner.reveal.visible:hover,
+.pj-banner:hover{
+    transform: translateY(-5px);
+    box-shadow: 0 26px 50px -22px rgba(22, 163, 74, 0.6);
+}
+.pjb-flowers{
+    font-size: 4.4rem;
+    letter-spacing: -0.6rem;
+    animation: sway 4s ease-in-out infinite;
+    transform-origin: bottom center;
+}
+@keyframes sway{
+    0%, 100%{ transform: rotate(-6deg); }
+    50%{ transform: rotate(6deg); }
+}
+.pjb-eyebrow{
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.85;
+}
+.pjb-title{
+    font-size: clamp(2.6rem, 3.6vw, 3.4rem);
+    font-weight: 800;
+    line-height: 1.15;
+    margin: 0.4rem 0 0.6rem;
+}
+.pjb-text > p{
+    font-size: 1.5rem;
+    opacity: 0.92;
+    max-width: 60rem;
+}
+.pjb-action{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+}
+.pjb-btn{
+    background: #fff;
+    border-color: #fff;
+    color: #0f766e;
+    box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.4);
+    white-space: nowrap;
+}
+.pjb-btn i{ font-size: 1.8rem; }
+.pjb-note{
+    font-size: 1.25rem;
+    opacity: 0.85;
+}
+@media (max-width: 991px){
+    .pj-banner{
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding: 3rem 2.4rem;
+        gap: 1.6rem;
+    }
+    .pjb-text > p{ margin: 0 auto; }
+}

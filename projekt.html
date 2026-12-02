@@ -60,6 +60,7 @@
                 <button type="button" role="tab" class="team-tab" data-tab="budget"><i class='bx bx-cart'></i><span>Material</span></button>
                 <button type="button" role="tab" class="team-tab" data-tab="ideas"><i class='bx bx-bulb'></i><span>Ideen</span></button>
                 <button type="button" role="tab" class="team-tab" data-tab="notes"><i class='bx bx-notepad'></i><span>Protokolle</span></button>
+                <button type="button" role="tab" class="team-tab" data-tab="slides"><i class='bx bx-slideshow'></i><span>Präsentation</span></button>
             </nav>
 
             <!-- Übersicht -->
@@ -165,7 +166,46 @@
                 </div>
                 <div class="note-list" id="note-list"></div>
             </section>
+
+            <!-- Präsentation -->
+            <section class="pj-panel" data-panel="slides" hidden>
+                <div class="studio-card no-print">
+                    <h2>🎤 Präsentation automatisch erstellen</h2>
+                    <p class="muted">Die KI baut aus allem, was ihr hier eingetragen habt (Ziel, Phasen, Aufgaben, Material, Ideen, Protokolle), eine Präsentation nach den Projektphasen, mit Stichpunkten, Sprechertext und Verteilung auf euch vier. Fehlende Infos werden als <strong>[ergänzen: …]</strong> markiert, nichts wird erfunden.</p>
+                    <div class="studio-actions">
+                        <label class="inline-check">Dauer
+                            <select id="pres-minutes"><option value="10">10 Min.</option><option value="15" selected>15 Min.</option><option value="20">20 Min.</option></select>
+                        </label>
+                        <button type="button" class="btn" id="pres-generate"><i class='bx bx-magic-wand'></i> Präsentation erstellen</button>
+                    </div>
+                    <p class="form-status" id="pres-status" role="status" aria-live="polite"></p>
+                </div>
+                <div id="pres-area" hidden>
+                    <div class="pres-toolbar no-print">
+                        <button type="button" class="btn" id="pres-play"><i class='bx bx-play'></i> Präsentieren</button>
+                        <button type="button" class="btn btn-outline" id="pres-print"><i class='bx bx-printer'></i> Als PDF speichern</button>
+                        <label class="inline-check"><input type="checkbox" id="pres-print-notes"> Sprechertext mitdrucken</label>
+                        <button type="button" class="btn btn-ghost" id="pres-save"><i class='bx bx-save'></i> Änderungen speichern</button>
+                        <span class="muted small" id="pres-meta"></span>
+                    </div>
+                    <p class="muted small no-print">✏️ Tipp: Texte auf den Folien anklicken und direkt bearbeiten, dann „Änderungen speichern“.</p>
+                    <div class="slide-list" id="slide-list"></div>
+                </div>
+            </section>
         </main>
+
+        <!-- Vollbild-Präsentation -->
+        <div class="presenter" id="presenter" hidden>
+            <div class="presenter-slide" id="presenter-slide"></div>
+            <div class="presenter-bar">
+                <button type="button" id="pr-prev" aria-label="Zurück"><i class='bx bx-chevron-left'></i></button>
+                <span id="pr-count">1 / 1</span>
+                <button type="button" id="pr-next" aria-label="Weiter"><i class='bx bx-chevron-right'></i></button>
+                <button type="button" id="pr-notes" aria-label="Sprechertext"><i class='bx bx-message-detail'></i></button>
+                <button type="button" id="pr-close" aria-label="Beenden"><i class='bx bx-x'></i></button>
+            </div>
+            <div class="presenter-notes" id="presenter-notes" hidden></div>
+        </div>
 
         <div class="toast" id="toast" role="status" aria-live="polite"></div>
         <script src="projekt.js"></script>

@@ -11,7 +11,8 @@ const PHASES = [
 const STATUS = ['open', 'doing', 'done'];
 
 let password = '';
-let data = { settings: {}, tasks: [], budget: [], ideas: [], notes: [] };
+let data = { settings: {}, tasks: [], budget: [], ideas: [], notes: [], presentation: null };
+let presDirty = false; // ada edit presentasi yang belum disimpan
 
 const $ = id => document.getElementById(id);
 function el(tag, className, text) {
@@ -160,6 +161,7 @@ function renderAll() {
     renderBudget();
     renderIdeas();
     renderNotes();
+    if (!presDirty) renderPresentation();
 }
 
 function renderSelects() {
@@ -458,3 +460,137 @@ setInterval(() => {
     const typing = document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
     if (password && !document.hidden && !typing) load(true);
 }, 20000);
+
+// ===== Präsentation =====
+// Teks dengan [ergänzen: …] ditandai kuning (dibuat lewat DOM, tanpa innerHTML)
+function fillText(node, text) {
+    node.textContent = '';
+    String(text || '').split(/(\[[^\]]*\])/).forEach(part => {
+        if (!part) return;
+        if (part.startsWith('[') && part.endsWith(']')) node.appendChild(el('span', 'placeholder', part));
+        else node.appendChild(document.createTextNode(part));
+    });
+}
+
+function slideElement(slide, index, pres, editable) {
+    const box = el('div', 'slide' + (index === 0 ? ' title-slide' : ''));
+    const edit = (node, onChange) => {
+        if (!editable) return node;
+        node.contentEditable = 'true';
+        node.spellcheck = true;
+        node.addEventListener('input', () => { onChange(node.textContent); presDirty = true; });
+        return node;
+    };
+    box.appendChild(el('div', 's-emoji', slide.emoji || '🌷'));
+    const h = el('h3');
+    fillText(h, slide.title);
+    box.appendChild(edit(h, v => { slide.title = v; }));
+    if (index === 0 && pres.subtitle) {
+        const sub = el('p', 's-sub');
+        fillText(sub, pres.subtitle);
+        box.appendChild(edit(sub, v => { pres.subtitle = v; }));
+    }
+    if (slide.bullets && slide.bullets.length) {
+        const ul = el('ul');
+        slide.bullets.forEach((b, i) => {
+            const li = el('li');
+            fillText(li, b);
+            ul.appendChild(edit(li, v => { slide.bullets[i] = v; }));
+        });
+        box.appendChild(ul);
+    }
+    if (slide.speaker) box.appendChild(el('span', 's-speaker', '🎤 ' + slide.speaker));
+    return box;
+}
+
+function renderPresentation() {
+    const pres = data.presentation;
+    $('pres-area').hidden = !pres;
+    if (!pres) return;
+    $('pres-meta').textContent = `${pres.slides.length} Folien · ca. ${pres.minutes || 15} Min. · erstellt ${new Date(pres.createdAt).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}`;
+    const list = $('slide-list');
+    list.textContent = '';
+    pres.slides.forEach((slide, i) => {
+        const wrap = el('div', 'slide-wrap');
+        wrap.appendChild(slideElement(slide, i, pres, true));
+        const notes = el('div', 'slide-notes');
+        notes.appendChild(el('b', '', `Folie ${i + 1}${slide.speaker ? ' · ' + slide.speaker : ''}: `));
+        const span = el('span');
+        fillText(span, slide.notes);
+        span.contentEditable = 'true';
+        span.addEventListener('input', () => { slide.notes = span.textContent; presDirty = true; });
+        notes.appendChild(span);
+        wrap.appendChild(notes);
+        list.appendChild(wrap);
+    });
+}
+
+$('pres-generate').addEventListener('click', async () => {
+    if (data.presentation && !confirm('Die bestehende Präsentation wird ersetzt. Fortfahren?')) return;
+    const status = $('pres-status');
+    $('pres-generate').disabled = true;
+    status.className = 'form-status';
+    status.textContent = 'Die KI erstellt eure Präsentation … (ca. 30–60 Sekunden)';
+    try {
+        const res = await api({ action: 'presentation', minutes: Number($('pres-minutes').value) });
+        data.presentation = res.presentation;
+        presDirty = false;
+        renderPresentation();
+        status.className = 'form-status success';
+        status.textContent = 'Fertig! Gelb markierte [ergänzen: …]-Stellen bitte noch ausfüllen.';
+    } catch (err) {
+        status.className = 'form-status error';
+        status.textContent = err.message;
+    } finally {
+        $('pres-generate').disabled = false;
+    }
+});
+
+$('pres-save').addEventListener('click', async () => {
+    try {
+        await api({ action: 'savePresentation', presentation: data.presentation });
+        presDirty = false;
+        showToast('Präsentation gespeichert ✓');
+    } catch (err) { showToast(err.message); }
+});
+
+$('pres-print').addEventListener('click', () => {
+    document.body.classList.toggle('print-notes', $('pres-print-notes').checked);
+    window.print();
+});
+
+// Vollbild-Modus
+let current = 0;
+function showSlide(i) {
+    const slides = data.presentation.slides;
+    current = Math.max(0, Math.min(slides.length - 1, i));
+    const holder = $('presenter-slide');
+    holder.textContent = '';
+    holder.appendChild(slideElement(slides[current], current, data.presentation, false));
+    $('pr-count').textContent = `${current + 1} / ${slides.length}`;
+    const notes = $('presenter-notes');
+    fillText(notes, (slides[current].speaker ? '🎤 ' + slides[current].speaker + ': ' : '') + (slides[current].notes || ''));
+}
+function openPresenter() {
+    $('presenter').hidden = false;
+    showSlide(0);
+    $('presenter').requestFullscreen?.().catch(() => {});
+}
+function closePresenter() {
+    $('presenter').hidden = true;
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+$('pres-play').addEventListener('click', openPresenter);
+$('pr-prev').addEventListener('click', () => showSlide(current - 1));
+$('pr-next').addEventListener('click', () => showSlide(current + 1));
+$('pr-close').addEventListener('click', closePresenter);
+$('pr-notes').addEventListener('click', () => { $('presenter-notes').hidden = !$('presenter-notes').hidden; });
+$('presenter-slide').addEventListener('click', () => showSlide(current + 1));
+document.addEventListener('keydown', e => {
+    if ($('presenter').hidden) return;
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); showSlide(current + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); showSlide(current - 1); }
+    if (e.key === 'Escape') closePresenter();
+    if (e.key.toLowerCase() === 'n') $('presenter-notes').hidden = !$('presenter-notes').hidden;
+});
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !$('presenter').hidden) closePresenter(); });
