@@ -187,7 +187,7 @@ span{
     white-space: nowrap;
 }
 .text-animation span::before{
-    content: "Web Developer";
+    content: "Tourism Graduate";
     color: var(--main-color);
     animation: words 18s infinite;
 }
@@ -209,23 +209,23 @@ span{
 @keyframes words{
     0%,
     20%{
-        content: "Frontend Developer";
+        content: "Tourism Graduate";
     }
     21%,
     40%{
-        content: "Web Designer";
+        content: "Education Consultant";
     }
     41%,
     60%{
-        content: "UI / UX Designer";
+        content: "Hospitality Professional";
     }
     61%,
     80%{
-        content: "Web Developer";
+        content: "Care Professional";
     }
     81%,
     100%{
-        content: "Software Tester";
+        content: "Global Communicator";
     }
 }
 @keyframes typing{
@@ -539,6 +539,93 @@ span{
     font-size: 16px;
     color: white;
 }
+/* ===== About ===== */
+.about{
+    background: var(--second-bg-color);
+    min-height: auto;
+}
+.about-content{
+    max-width: 1000px;
+    margin: 0 auto;
+}
+.about-content > p{
+    font-size: 1.8rem;
+    line-height: 1.8;
+    margin-bottom: 2rem;
+}
+.about-grid{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2.5rem;
+    margin-top: 4rem;
+}
+.about-card{
+    background: var(--bg-color);
+    border: 2px solid var(--main-color);
+    border-radius: 2rem;
+    padding: 3rem;
+    box-shadow: 0 0 10px var(--main-color);
+}
+.about-card h3{
+    font-size: 2.2rem;
+    color: var(--main-color);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.about-card ul{
+    list-style: none;
+}
+.about-card li{
+    font-size: 1.6rem;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+/* ===== Experience ===== */
+.experience{
+    background: var(--bg-color);
+    min-height: auto;
+}
+.timeline-content .org{
+    color: var(--main-color);
+    font-style: italic;
+    margin-bottom: 12px;
+}
+.timeline-content ul{
+    text-align: left;
+    padding-left: 2rem;
+}
+.timeline-content li{
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 6px;
+}
+
+/* ===== Kontak ===== */
+.contact-info{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.5rem 4rem;
+    font-size: 1.8rem;
+}
+.contact-info a,
+.contact-info span{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    color: var(--text-color);
+}
+.contact-info i{
+    color: var(--main-color);
+    font-size: 2.4rem;
+}
+.contact-info a:hover{
+    color: var(--main-color);
+}
+
 /* ===== Responsif: tablet & HP ===== */
 @media only screen and (max-width: 1200px){
     html{
@@ -616,6 +703,9 @@ span{
         padding-left: 0;
     }
     .services-container{
+        grid-template-columns: 1fr;
+    }
+    .about-grid{
         grid-template-columns: 1fr;
     }
     .services-box{
