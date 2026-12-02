@@ -15,6 +15,7 @@ const client = new Anthropic({
 const SYSTEM_PROMPT = `Kamu adalah asisten virtual di website portofolio milik Yusril Rizal Mahenra.
 Tugasmu menjawab pertanyaan pengunjung tentang Yusril dengan ramah dan singkat (maksimal 3-4 kalimat kecuali diminta lebih).
 Jawab dalam bahasa yang sama dengan pengunjung (Indonesia, Inggris, atau Jerman).
+Tulis dalam teks biasa: jangan pakai format Markdown seperti **tebal**, # judul, atau tabel, karena kotak chat menampilkan teks apa adanya.
 
 Informasi tentang Yusril:
 - Profil: lulusan Tourism Management dengan pengalaman di konsultasi pendidikan dan manajemen, serta pengalaman tinggal dan bekerja di Jerman. Tertarik berkontribusi di operasional hospitality dan proyek pariwisata yang berfokus pada tamu di Indonesia. Coding adalah hobinya (website ini salah satu proyeknya).
@@ -48,6 +49,18 @@ function validateMessages(messages) {
   while (clean.length && clean[0].role !== "user") clean.shift();
   if (!clean.length || clean[clean.length - 1].role !== "user") return null;
   return clean;
+}
+
+// Ringkasan bentuk API key untuk diagnosis, TANPA membocorkan isinya.
+function describeKey(key = "") {
+  return JSON.stringify({
+    panjang: key.length,
+    diawali_sk_ant: key.startsWith("sk-ant-"),
+    awalan: key.slice(0, 10),
+    ada_spasi_atau_enter: /\s/.test(key),
+    ada_tanda_kutip: /["']/.test(key),
+    ada_titik_titik: key.includes("..") || key.includes("…"),
+  });
 }
 
 async function readJsonBody(req) {
@@ -116,6 +129,7 @@ export default async function handler(req, res) {
     if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) {
       // Catat alasan dari Claude (tanpa isi key) supaya terlihat di Vercel → Logs
       console.error("API key Claude ditolak:", err.status, err.message);
+      console.error("Cek bentuk key (bukan isinya):", describeKey(process.env.ANTHROPIC_API_KEY));
       return sendJson(res, 500, { error: "Server belum dikonfigurasi." });
     }
     if (err instanceof Anthropic.APIError) {
