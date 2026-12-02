@@ -1,5 +1,5 @@
 // Projektraum tim (Deutsch): POST /api/projekt
-// Dilindungi password tim (PROJEKT_PASSWORD). Data disimpan di Upstash Redis.
+// Dilindungi password tim (FRUEHLINGSFEST_PASSWORD, atau PROJEKT_PASSWORD). Data di Upstash Redis.
 //   { password, action: "load" }                          -> semua data proyek
 //   { password, action: "save", collection, item }        -> tambah/ubah item
 //   { password, action: "remove", collection, id }        -> hapus item
@@ -91,8 +91,9 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "POST");
     return sendJson(res, 405, { error: "Method not allowed" });
   }
-  if (!process.env.PROJEKT_PASSWORD) {
-    return sendJson(res, 500, { error: "Projektraum ist noch nicht eingerichtet (PROJEKT_PASSWORD fehlt)." });
+  const teamPassword = process.env.FRUEHLINGSFEST_PASSWORD || process.env.PROJEKT_PASSWORD;
+  if (!teamPassword) {
+    return sendJson(res, 500, { error: "Projektraum ist noch nicht eingerichtet (FRUEHLINGSFEST_PASSWORD fehlt)." });
   }
 
   let body;
@@ -101,7 +102,7 @@ export default async function handler(req, res) {
   } catch {
     return sendJson(res, 400, { error: "Ungültige Anfrage." });
   }
-  if (!sameSecret(body.password || "", process.env.PROJEKT_PASSWORD)) {
+  if (!sameSecret(body.password || "", teamPassword)) {
     return sendJson(res, 401, { error: "Falsches Passwort." });
   }
 

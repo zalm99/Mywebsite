@@ -60,7 +60,7 @@ Ruang kerja tim (4 orang) untuk Projektarbeit IWK, disusun mengikuti 5 Projektph
 - **Material**: daftar belanja dengan harga, siapa yang membeli, status terbeli, sisa budget.
 - **Ideen**: ide & keinginan (juga dari Klient:innen A–E) dengan voting.
 - **Protokolle**: tempel catatan/chat WA → Claude merangkum keputusan, pertanyaan terbuka, dan tugas (bisa langsung diambil jadi Aufgabe). Teks asli tidak disimpan.
-- Dilindungi `PROJEKT_PASSWORD` (Vercel → Environment Variables). Data di Upstash Redis (namespace `pj:fs:`). Halaman diperbarui otomatis tiap 20 detik.
+- Dilindungi `FRUEHLINGSFEST_PASSWORD` (atau `PROJEKT_PASSWORD`) di Vercel → Environment Variables. Data di Upstash Redis (namespace `pj:fs:`). Halaman diperbarui otomatis tiap 20 detik.
 - Klient:innen hanya dengan kode A–E, tanpa nama, foto, atau diagnosis.
 
 ## Bildkarten (`/karten`)
