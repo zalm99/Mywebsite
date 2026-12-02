@@ -301,6 +301,36 @@ const TRANSLATIONS = {
     "de": "Seite auf Deutsch",
     "id": "Halaman berbahasa Jerman"
   },
+  "pjb.eyebrow": {
+    "en": "Team project · IWK",
+    "de": "Teamprojekt · IWK",
+    "id": "Proyek tim · IWK"
+  },
+  "pjb.title": {
+    "en": "Frühlingsfest 🌷",
+    "de": "Frühlingsfest 🌷",
+    "id": "Frühlingsfest 🌷"
+  },
+  "pjb.desc": {
+    "en": "Our project: planning a spring festival together with five clients. The project room is our team's shared workspace.",
+    "de": "Unser Projekt: Wir planen gemeinsam mit fünf Klient:innen ein Frühlingsfest. Im Projektraum arbeitet unser Team zusammen.",
+    "id": "Proyek kami: merencanakan pesta musim semi bersama lima Klient:innen. Projektraum adalah ruang kerja bersama tim kami."
+  },
+  "pjb.btn": {
+    "en": "Open project room",
+    "de": "Zum Projektraum",
+    "id": "Buka Projektraum"
+  },
+  "pjb.note": {
+    "en": "Team only, password required",
+    "de": "Nur für das Team, mit Passwort",
+    "id": "Khusus tim, butuh password"
+  },
+  "nav.projekt": {
+    "en": "Project room",
+    "de": "Projektraum",
+    "id": "Projektraum"
+  },
   "nav.werkstatt": {
     "en": "Werkstatt",
     "de": "Werkstatt",

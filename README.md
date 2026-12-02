@@ -53,6 +53,18 @@ Halaman komunitas untuk teman kelas & kolega HEP:
 - Perlindungan: centang wajib "tanpa data klien", honeypot anti-bot, batas 5 kiriman/jam per orang (IP disimpan sebagai hash), reaksi 👍 ❤️ 💡.
 - Data disimpan di **Upstash Redis** (Vercel → Storage). Variabel yang dibaca: `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN` atau `KV_REST_API_URL`/`KV_REST_API_TOKEN`. Tanpa itu: lokal memakai memori sementara, di Vercel tampil pesan "Datenbank ist noch nicht eingerichtet".
 
+## Projektraum Frühlingsfest (`/projekt`, Deutsch, privat)
+Ruang kerja tim (4 orang) untuk Projektarbeit IWK, disusun mengikuti 5 Projektphasen:
+- **Übersicht**: hitung mundur ke hari H, data pokok (tanggal, tempat, budget, tim, tujuan SMART), checklist Projektphasen dengan progres.
+- **Aufgaben**: papan Offen → In Arbeit → Erledigt, penanggung jawab, tenggat, fase, tanda "gemeinsam mit Klient:innen".
+- **Material**: daftar belanja dengan harga, siapa yang membeli, status terbeli, sisa budget.
+- **Ideen**: ide & keinginan (juga dari Klient:innen A–E) dengan voting.
+- **Protokolle**: tempel catatan/chat WA → Claude merangkum keputusan, pertanyaan terbuka, dan tugas (bisa langsung diambil jadi Aufgabe). Teks asli tidak disimpan.
+- Dilindungi `FRUEHLINGSFEST_PASSWORD` (atau `PROJEKT_PASSWORD`) di Vercel → Environment Variables. Data di Upstash Redis (namespace `pj:fs:`). Halaman diperbarui otomatis tiap 20 detik.
+- Klient:innen hanya dengan kode A–E, tanpa nama, foto, atau diagnosis.
+- **Präsentation**: AI membuat presentasi (10/15/20 menit) dari semua data proyek mengikuti Projektphasen IWK, dengan poin, teks pembicara, dan pembagian ke 4 anggota tim. Info yang belum ada ditandai kuning `[ergänzen: …]`. Bisa diedit langsung, dipresentasikan layar penuh (panah kiri/kanan, `N` = teks pembicara, Esc = keluar), dan disimpan sebagai PDF (satu slide per halaman, opsional dengan teks pembicara).
+- Halaman utama punya banner "Frühlingsfest" (3 bahasa) dan link footer ke `/projekt`.
+
 ## Bildkarten (`/karten`)
 Halaman cetak kartu untuk Praxis: Bildkarten-Checkliste (4 bagian), Ampelkarten, dan Auftragskarte A5.
 - Teks bisa diedit langsung; foto dipilih dari perangkat, dikecilkan, dan disimpan **hanya di browser itu** (localStorage), tidak di-upload.
