@@ -3,7 +3,14 @@
 // API key TIDAK PERNAH dikirim ke browser — hanya dibaca di server dari ANTHROPIC_API_KEY.
 import Anthropic from "@anthropic-ai/sdk";
 
-const client = new Anthropic(); // membaca ANTHROPIC_API_KEY dari environment
+// Membaca ANTHROPIC_API_KEY dari environment.
+// Jika key-mu berlaku untuk seluruh organisasi (bukan satu workspace), isi juga
+// ANTHROPIC_WORKSPACE_ID di Vercel; header ini wajib untuk key jenis itu.
+const client = new Anthropic({
+  defaultHeaders: process.env.ANTHROPIC_WORKSPACE_ID
+    ? { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID }
+    : undefined,
+});
 
 const SYSTEM_PROMPT = `Kamu adalah asisten virtual di website portofolio milik Yusril Rizal Mahenra.
 Tugasmu menjawab pertanyaan pengunjung tentang Yusril dengan ramah dan singkat (maksimal 3-4 kalimat kecuali diminta lebih).
@@ -106,12 +113,13 @@ export default async function handler(req, res) {
     if (err instanceof Anthropic.RateLimitError) {
       return sendJson(res, 429, { error: "Terlalu banyak permintaan, coba lagi sebentar." });
     }
-    if (err instanceof Anthropic.AuthenticationError) {
-      console.error("API key Claude tidak valid atau belum diatur.");
+    if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) {
+      // Catat alasan dari Claude (tanpa isi key) supaya terlihat di Vercel → Logs
+      console.error("API key Claude ditolak:", err.status, err.message);
       return sendJson(res, 500, { error: "Server belum dikonfigurasi." });
     }
     if (err instanceof Anthropic.APIError) {
-      console.error("Claude API error:", err.status, err.message);
+      console.error("Claude API error:", err.status, err.message, "request-id:", err.requestID);
       return sendJson(res, 502, { error: "Layanan AI sedang bermasalah." });
     }
     console.error(err);
