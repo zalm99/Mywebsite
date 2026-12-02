@@ -196,6 +196,76 @@ const TRANSLATIONS = {
     "de": "Kompetenzen",
     "id": "Keahlian"
   },
+  "office.eyebrow": {
+    "en": "Behind the scenes",
+    "de": "Hinter den Kulissen",
+    "id": "Di balik layar"
+  },
+  "office.title": {
+    "en": "My AI <span>Office</span>",
+    "de": "Mein KI-<span>Büro</span>",
+    "id": "Kantor <span>AI</span> Saya"
+  },
+  "office.desc": {
+    "en": "My personal team of AI assistants helps me plan, script and write my Instagram content in Indonesian and German, consistently, even during busy Ausbildung weeks.",
+    "de": "Mein persönliches Team aus KI-Assistenten hilft mir, meine Instagram-Inhalte auf Indonesisch und Deutsch zu planen, zu skripten und zu texten, und zwar regelmäßig, auch in stressigen Ausbildungswochen.",
+    "id": "Tim asisten AI pribadiku yang membantu merencanakan, membuat naskah, dan menulis konten Instagram dalam bahasa Indonesia dan Jerman, tetap konsisten walau sedang sibuk Ausbildung."
+  },
+  "office.manager": {
+    "en": "Manager",
+    "de": "Manager",
+    "id": "Manager"
+  },
+  "office.manager.s": {
+    "en": "Planning the content calendar",
+    "de": "Plant den Content-Kalender",
+    "id": "Menyusun kalender konten"
+  },
+  "office.director": {
+    "en": "Director",
+    "de": "Regisseur",
+    "id": "Sutradara"
+  },
+  "office.director.s": {
+    "en": "Writing the shot list",
+    "de": "Schreibt die Shotlist",
+    "id": "Menulis shot list"
+  },
+  "office.assistant": {
+    "en": "Assistant",
+    "de": "Assistent",
+    "id": "Asisten"
+  },
+  "office.assistant.s": {
+    "en": "Writing captions in 2 languages",
+    "de": "Schreibt Captions in 2 Sprachen",
+    "id": "Menulis caption 2 bahasa"
+  },
+  "office.editor": {
+    "en": "Editor",
+    "de": "Cutter",
+    "id": "Editor"
+  },
+  "office.editor.s": {
+    "en": "Coming soon",
+    "de": "Bald verfügbar",
+    "id": "Segera hadir"
+  },
+  "office.btn": {
+    "en": "Enter the office",
+    "de": "Ins Büro",
+    "id": "Masuk ke kantor"
+  },
+  "office.note": {
+    "en": "Private area, password required",
+    "de": "Privater Bereich, Passwort erforderlich",
+    "id": "Area pribadi, butuh password"
+  },
+  "nav.office": {
+    "en": "AI Office",
+    "de": "KI-Büro",
+    "id": "Kantor AI"
+  },
   "contact.title": {
     "en": "Contact <span>Me</span>",
     "de": "Kontakt <span>aufnehmen</span>",

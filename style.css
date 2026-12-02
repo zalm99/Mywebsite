@@ -714,6 +714,173 @@ section{
     color: var(--muted);
 }
 
+/* ---------- Kantor AI (pintu masuk ke /studio) ---------- */
+.office{
+    padding-top: 8rem;
+    padding-bottom: 8rem;
+}
+.office-inner{
+    position: relative;
+    max-width: 120rem;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+    padding: 5.6rem;
+    border-radius: 3rem;
+    overflow: hidden;
+    color: #e8eef6;
+    background:
+        radial-gradient(circle at 15% 20%, rgba(45, 212, 191, 0.35), transparent 45%),
+        radial-gradient(circle at 90% 85%, rgba(251, 146, 60, 0.3), transparent 45%),
+        linear-gradient(135deg, #0b2e33, #0f1c2e 60%, #1a1426);
+    box-shadow: var(--shadow-lg);
+}
+.office-inner::before{
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 22px 22px;
+    pointer-events: none;
+}
+.office-text,
+.office-team{
+    position: relative;
+}
+.eyebrow{
+    display: inline-block;
+    padding: 0.4rem 1.4rem;
+    border-radius: 99rem;
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #5eead4;
+    background: rgba(45, 212, 191, 0.12);
+    border: 1px solid rgba(45, 212, 191, 0.35);
+}
+.office-heading{
+    text-align: left;
+    margin: 1.6rem 0 1.6rem;
+}
+.office-heading::after{
+    margin-left: 0;
+}
+.office-heading span{
+    color: #fb923c;
+}
+.office-text > p{
+    color: #b8c6d8;
+    font-size: 1.65rem;
+    max-width: 52rem;
+}
+.office-btn{
+    margin-top: 2.8rem;
+    background: linear-gradient(135deg, #2dd4bf, #fb923c);
+    border-color: transparent;
+    color: #0b1220;
+    box-shadow: 0 12px 30px -12px rgba(45, 212, 191, 0.8);
+}
+.office-btn:hover{
+    box-shadow: 0 18px 36px -12px rgba(251, 146, 60, 0.8);
+}
+.office-btn i{
+    font-size: 2rem;
+}
+.office-arrow{
+    transition: transform 0.3s ease;
+}
+.office-btn:hover .office-arrow{
+    transform: translateX(5px);
+}
+.office-note{
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1.4rem;
+    font-size: 1.35rem;
+    color: #8fa1b8;
+}
+.office-team{
+    display: grid;
+    gap: 1.4rem;
+}
+.agent{
+    display: flex;
+    align-items: center;
+    gap: 1.6rem;
+    padding: 1.6rem 2rem;
+    border-radius: 1.8rem;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(6px);
+    animation: agent-bob 5s ease-in-out infinite;
+}
+.agent:nth-child(2){ animation-delay: -1.2s; margin-left: 3rem; }
+.agent:nth-child(3){ animation-delay: -2.4s; }
+.agent:nth-child(4){ animation-delay: -3.6s; margin-left: 3rem; }
+@keyframes agent-bob{
+    0%, 100%{ transform: translateY(0); }
+    50%{ transform: translateY(-6px); }
+}
+.agent-icon{
+    flex-shrink: 0;
+    width: 4.8rem;
+    height: 4.8rem;
+    display: grid;
+    place-items: center;
+    border-radius: 1.4rem;
+    font-size: 2.4rem;
+    color: #0b1220;
+    background: linear-gradient(135deg, #2dd4bf, #5eead4);
+    box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.6);
+    animation: agent-glow 2.6s ease-out infinite;
+}
+.agent:nth-child(2) .agent-icon{ background: linear-gradient(135deg, #fb923c, #fdba74); animation-delay: -0.6s; }
+.agent:nth-child(3) .agent-icon{ background: linear-gradient(135deg, #38bdf8, #7dd3fc); animation-delay: -1.2s; }
+@keyframes agent-glow{
+    0%{ box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.55); }
+    100%{ box-shadow: 0 0 0 14px rgba(45, 212, 191, 0); }
+}
+.agent strong{
+    display: block;
+    font-size: 1.6rem;
+    color: #fff;
+}
+.agent small{
+    font-size: 1.35rem;
+    color: #b8c6d8;
+}
+.dots{
+    display: inline-flex;
+    gap: 3px;
+    margin-left: 0.6rem;
+}
+.dots i{
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #5eead4;
+    animation: dot 1.2s ease-in-out infinite;
+}
+.dots i:nth-child(2){ animation-delay: 0.2s; }
+.dots i:nth-child(3){ animation-delay: 0.4s; }
+@keyframes dot{
+    0%, 80%, 100%{ opacity: 0.25; transform: translateY(0); }
+    40%{ opacity: 1; transform: translateY(-3px); }
+}
+.agent-soon{
+    opacity: 0.55;
+    border-style: dashed;
+}
+.agent-soon .agent-icon{
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    animation: none;
+}
+
 /* ---------- Kontak ---------- */
 .contact{
     background: var(--bg-alt);
@@ -1173,8 +1340,13 @@ section{
     }
     .about-grid,
     .services-container,
-    .contact form{
+    .contact form,
+    .office-inner{
         grid-template-columns: 1fr;
+    }
+    .office-inner{
+        padding: 4rem 3rem;
+        gap: 3.6rem;
     }
 }
 @media (max-width: 480px){
@@ -1210,6 +1382,14 @@ section{
     }
     .timeline-items{
         padding-left: 3rem;
+    }
+    .office-inner{
+        padding: 3.2rem 2.2rem;
+        border-radius: 2.2rem;
+    }
+    .agent:nth-child(2),
+    .agent:nth-child(4){
+        margin-left: 0;
     }
     .timeline-item::before{
         left: -3rem;

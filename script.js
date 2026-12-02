@@ -98,7 +98,7 @@ startTyping();
 
 // ===== Muncul saat scroll + penghitung angka =====
 const revealTargets = document.querySelectorAll(
-    '.heading, .about-content > p, .about-card, .timeline-item, .services-box, .contact-info, .contact form, .stat'
+    '.heading, .about-content > p, .about-card, .timeline-item, .services-box, .office-inner, .contact-info, .contact form, .stat'
 );
 revealTargets.forEach(el => el.classList.add('reveal'));
 
