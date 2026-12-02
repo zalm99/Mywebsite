@@ -20,5 +20,11 @@ Website statis (HTML/CSS/JS) dengan widget chat "Tanya AI tentang Yusril" yang m
 
 > Catatan: GitHub Pages hanya bisa file statis, jadi chat AI tidak akan jalan di sana — butuh hosting yang mendukung backend (Vercel, Netlify Functions, dll).
 
+## Bahasa (ID / EN / DE)
+Tombol ID / EN / DE di header mengganti bahasa. Pilihan pengunjung disimpan di browser; kunjungan pertama mengikuti bahasa browser (default Inggris).
+- Teks terjemahan ada di `i18n.js` (`TRANSLATIONS`). Teks Inggris juga tertulis di `index.html` sebagai cadangan.
+- Elemen yang diterjemahkan ditandai `data-i18n="kunci"` (isi), `data-i18n-placeholder`, `data-i18n-value`, atau `data-i18n-aria`.
+- Kata-kata animasi "I'm a ..." per bahasa ada di `style.css` (`@keyframes words-en/-de/-id`).
+
 ## Mengubah kepribadian/isi asisten
 Edit `SYSTEM_PROMPT` di `api/chat.js` — tambahkan info proyek, pengalaman, dll.

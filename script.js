@@ -25,7 +25,7 @@ function setMenu(open) {
     navbar.classList.toggle('active', open);
     menuIcon.classList.toggle('bx-menu', !open);
     menuIcon.classList.toggle('bx-x', open);
-    menuIcon.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+    menuIcon.setAttribute('aria-label', t(open ? 'menu.close' : 'menu.open'));
 }
 menuIcon.addEventListener('click', () => setMenu(!navbar.classList.contains('active')));
 navLinks.forEach(link => link.addEventListener('click', () => setMenu(false)));
@@ -63,7 +63,7 @@ chatForm.addEventListener('submit', async (e) => {
     chatHistory.push({ role: 'user', content: text });
     chatInput.value = '';
     chatInput.disabled = true;
-    const loading = addChatMessage('assistant loading', 'Sedang mengetik...');
+    const loading = addChatMessage('assistant loading', t('chat.loading'));
 
     try {
         const res = await fetch('/api/chat', {
@@ -79,7 +79,7 @@ chatForm.addEventListener('submit', async (e) => {
     } catch (err) {
         loading.remove();
         chatHistory.pop(); // buang pesan yang gagal supaya riwayat tetap valid
-        addChatMessage('assistant error', 'Maaf, terjadi kesalahan: ' + err.message);
+        addChatMessage('assistant error', t('chat.error') + err.message);
     } finally {
         chatInput.disabled = false;
         chatInput.focus();

@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Yusril Rizal Mahenra | Portfolio</title>
-        <meta name="description" content="Yusril Rizal Mahenra — Tourism & Hospitality graduate with experience in education consultancy, management, and person-centred care in Germany.">
+        <meta name="description" content="Yusril Rizal Mahenra — Tourism &amp; Hospitality graduate with experience in education consultancy, management, and person-centred care in Germany.">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
         <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
         <link rel="stylesheet" href="style.css">
     </head>
@@ -16,58 +16,66 @@
         <a href="#home" class="logo">Yusril Rizal
             <span>Mahenra</span>
         </a>
-        <i class='bx bx-menu navbutton' id="menu-icon" role="button" aria-label="Buka menu"></i>
+        <div class="header-right">
+            <div class="lang-switch" role="group" aria-label="Language / Sprache / Bahasa">
+                <button type="button" data-lang="id" lang="id" title="Bahasa Indonesia">ID</button>
+                <button type="button" data-lang="en" lang="en" title="English">EN</button>
+                <button type="button" data-lang="de" lang="de" title="Deutsch">DE</button>
+            </div>
+            <i class='bx bx-menu navbutton' id="menu-icon" role="button" aria-label="Open menu"></i>
+        </div>
         <div id="navbar">
-            <a href="#home">Home</a>
-            <a href="#about">About</a>
-            <a href="#experience">Experience</a>
-            <a href="#education">Education</a>
-            <a href="#skills">Skills</a>
-            <a href="#contact">Contact</a>
+            <a href="#home" data-i18n="nav.home">Home</a>
+            <a href="#about" data-i18n="nav.about">About</a>
+            <a href="#experience" data-i18n="nav.experience">Experience</a>
+            <a href="#education" data-i18n="nav.education">Education</a>
+            <a href="#skills" data-i18n="nav.skills">Skills</a>
+            <a href="#contact" data-i18n="nav.contact">Contact</a>
         </div>
         </header>
+
         <section class="home" id="home">
             <div class="home-content">
-                <h1>Hi, It's <span>Yusril</span></h1>
-                <h3 class="text-animation">I'm a <span></span></h3>
-                <p>Tourism &amp; Hospitality graduate with experience in education consultancy, management, and person-centred care. Currently living and working in Bonn, Germany.</p>
+                <h1 data-i18n="home.hi">Hi, It's <span>Yusril</span></h1>
+                <h3 class="text-animation"><b class="ta-prefix" data-i18n="home.iam">I'm a</b> <span></span></h3>
+                <p data-i18n="home.desc">Tourism &amp; Hospitality graduate with experience in education consultancy, management, and person-centred care. Currently living and working in Bonn, Germany.</p>
 
                 <div class="social-icons">
                     <a href="https://www.instagram.com/a.zal_m/" target="_blank" rel="noopener" aria-label="Instagram"><i class='bx bxl-instagram-alt'></i></a>
-                    <a href="https://api.whatsapp.com/send?phone=4915754950599&text=Halo%20Yusril%2C%20saya%20tertarik%20untuk%20bekerja%20sama%20dengan%20Anda." target="_blank" rel="noopener" aria-label="WhatsApp"><i class='bx bxl-whatsapp'></i></a>
+                    <a href="https://api.whatsapp.com/send?phone=4915754950599&amp;text=Halo%20Yusril%2C%20saya%20tertarik%20untuk%20bekerja%20sama%20dengan%20Anda." target="_blank" rel="noopener" aria-label="WhatsApp"><i class='bx bxl-whatsapp'></i></a>
                     <a href="mailto:zalrizalmahenra@gmail.com" aria-label="Email"><i class='bx bx-envelope'></i></a>
                 </div>
 
                 <div class="btn-group">
-                    <a href="https://api.whatsapp.com/send?phone=4915754950599&text=Halo%20Yusril%2C%20saya%20tertarik%20untuk%20bekerja%20sama%20dengan%20Anda." class="btn" target="_blank" rel="noopener">Hire</a>
-                    <a href="#contact" class="btn">Contact</a>
+                    <a href="https://api.whatsapp.com/send?phone=4915754950599&amp;text=Halo%20Yusril%2C%20saya%20tertarik%20untuk%20bekerja%20sama%20dengan%20Anda." class="btn" target="_blank" rel="noopener" data-i18n="btn.hire">Hire</a>
+                    <a href="#contact" class="btn" data-i18n="nav.contact">Contact</a>
                 </div>
             </div>
             <div class="home-img">
-                <img src="img/Yus.jpeg" alt="Foto Yusril Rizal Mahenra">
+                <img src="img/Yus.jpeg" alt="Yusril Rizal Mahenra">
             </div>
         </section>
 
         <section class="about" id="about">
-            <h2 class="heading">About <span>Me</span></h2>
+            <h2 class="heading" data-i18n="about.title">About <span>Me</span></h2>
             <div class="about-content">
-                <p>I am a Tourism Management graduate from Bali Tourism Polytechnic with experience in education consultancy and management, and several years of living and working in Germany. I combine an academic background in applied tourism with practical experience advising students and families, coordinating with external institutions, and working in multicultural environments.</p>
-                <p>I am currently completing vocational training as a Specialist Needs Care Professional (Heilerziehungspflege) in Bonn, further developing my strengths in communication, responsibility, and person-centred service. I am interested in contributing these skills to hospitality operations and guest-focused tourism projects in Indonesia. In my free time I also enjoy coding — this website is one of my projects.</p>
+                <p data-i18n="about.p1">I am a Tourism Management graduate from Bali Tourism Polytechnic with experience in education consultancy and management, and several years of living and working in Germany. I combine an academic background in applied tourism with practical experience advising students and families, coordinating with external institutions, and working in multicultural environments.</p>
+                <p data-i18n="about.p2">I am currently completing vocational training as a Specialist Needs Care Professional (Heilerziehungspflege) in Bonn, further developing my strengths in communication, responsibility, and person-centred service. I am interested in contributing these skills to hospitality operations and guest-focused tourism projects in Indonesia. In my free time I also enjoy coding — this website is one of my projects.</p>
 
                 <div class="about-grid">
                     <div class="about-card">
-                        <h3><i class='bx bx-world'></i> Languages</h3>
+                        <h3><i class='bx bx-world'></i> <b data-i18n="about.lang">Languages</b></h3>
                         <ul>
-                            <li><strong>Indonesian</strong> — Native</li>
-                            <li><strong>German</strong> — B2 (Upper-intermediate)</li>
-                            <li><strong>English</strong> — Conversational</li>
+                            <li data-i18n="lang.id"><strong>Indonesian</strong> — Native</li>
+                            <li data-i18n="lang.de"><strong>German</strong> — B2 (Upper-intermediate)</li>
+                            <li data-i18n="lang.en"><strong>English</strong> — Conversational</li>
                         </ul>
                     </div>
                     <div class="about-card">
-                        <h3><i class='bx bx-award'></i> Certificates &amp; Activities</h3>
+                        <h3><i class='bx bx-award'></i> <b data-i18n="about.cert">Certificates &amp; Activities</b></h3>
                         <ul>
-                            <li>Committee member — Forum for International Tourism and Environment</li>
-                            <li>ESQ Leadership Center — Training Certificate</li>
+                            <li data-i18n="cert.1">Committee member — Forum for International Tourism and Environment</li>
+                            <li data-i18n="cert.2">ESQ Leadership Center — Training Certificate</li>
                         </ul>
                     </div>
                 </div>
@@ -75,57 +83,57 @@
         </section>
 
         <section class="experience" id="experience">
-            <h2 class="heading">Experience</h2>
+            <h2 class="heading" data-i18n="exp.title">Experience</h2>
             <div class="timeline-items">
 
                 <div class="timeline-item">
-                    <div class="timeline-date">Aug 2025 – Present</div>
+                    <div class="timeline-date" data-i18n="exp1.date">Aug 2025 – Present</div>
                     <div class="timeline-content">
-                        <h3>Vocational Training in Heilerziehungspflege</h3>
-                        <p class="org">LVR-Verbund WohnenPlusLeben / LVR-HPH · Bonn, Germany</p>
+                        <h3 data-i18n="exp1.title">Vocational Training in Heilerziehungspflege</h3>
+                        <p class="org" data-i18n="exp1.org">LVR-Verbund WohnenPlusLeben / LVR-HPH · Bonn, Germany</p>
                         <ul>
-                            <li>Professional training in supporting people with disabilities in everyday life.</li>
-                            <li>Developing person-centred support, clear communication, teamwork, and responsible daily planning.</li>
-                            <li>Working in a structured, multicultural environment at a large regional social-services organisation.</li>
+                            <li data-i18n="exp1.b1">Professional training in supporting people with disabilities in everyday life.</li>
+                            <li data-i18n="exp1.b2">Developing person-centred support, clear communication, teamwork, and responsible daily planning.</li>
+                            <li data-i18n="exp1.b3">Working in a structured, multicultural environment at a large regional social-services organisation.</li>
                         </ul>
                     </div>
                 </div>
 
                 <div class="timeline-item">
-                    <div class="timeline-date">Oct 2024 – Jul 2025</div>
+                    <div class="timeline-date" data-i18n="exp2.date">Oct 2024 – Jul 2025</div>
                     <div class="timeline-content">
-                        <h3>Federal Volunteer Service (Bundesfreiwilligendienst)</h3>
-                        <p class="org">LVR-Christophorusschule · Bonn, Germany</p>
+                        <h3 data-i18n="exp2.title">Federal Volunteer Service (Bundesfreiwilligendienst)</h3>
+                        <p class="org" data-i18n="exp2.org">LVR-Christophorusschule · Bonn, Germany</p>
                         <ul>
-                            <li>Supported pupils with physical and motor disabilities in their daily school routines.</li>
-                            <li>Worked alongside teachers and the support team to provide reliable, respectful, individual assistance.</li>
-                            <li>Strengthened communication, adaptability, empathy, and teamwork.</li>
+                            <li data-i18n="exp2.b1">Supported pupils with physical and motor disabilities in their daily school routines.</li>
+                            <li data-i18n="exp2.b2">Worked alongside teachers and the support team to provide reliable, respectful, individual assistance.</li>
+                            <li data-i18n="exp2.b3">Strengthened communication, adaptability, empathy, and teamwork.</li>
                         </ul>
                     </div>
                 </div>
 
                 <div class="timeline-item">
-                    <div class="timeline-date">Oct 2023 – Sep 2024</div>
+                    <div class="timeline-date" data-i18n="exp3.date">Oct 2023 – Sep 2024</div>
                     <div class="timeline-content">
-                        <h3>Au Pair</h3>
-                        <p class="org">Private Household · Düsseldorf, Germany</p>
+                        <h3 data-i18n="exp3.title">Au Pair</h3>
+                        <p class="org" data-i18n="exp3.org">Private Household · Düsseldorf, Germany</p>
                         <ul>
-                            <li>Supported children’s daily routines in a safe and structured family environment.</li>
-                            <li>Built independence, flexibility, and intercultural communication skills.</li>
+                            <li data-i18n="exp3.b1">Supported children’s daily routines in a safe and structured family environment.</li>
+                            <li data-i18n="exp3.b2">Built independence, flexibility, and intercultural communication skills.</li>
                         </ul>
                     </div>
                 </div>
 
                 <div class="timeline-item">
-                    <div class="timeline-date">Jan 2022 – Sep 2023</div>
+                    <div class="timeline-date" data-i18n="exp4.date">Jan 2022 – Sep 2023</div>
                     <div class="timeline-content">
-                        <h3>Education Consultant &amp; Manager</h3>
-                        <p class="org">Jerman Schule · Yogyakarta, Indonesia</p>
+                        <h3 data-i18n="exp4.title">Education Consultant &amp; Manager</h3>
+                        <p class="org" data-i18n="exp4.org">Jerman Schule · Yogyakarta, Indonesia</p>
                         <ul>
-                            <li>Advised young people and parents on education options, vocational pathways, and careers.</li>
-                            <li>Assessed prospective students’ suitability based on their experience, interests, and profiles.</li>
-                            <li>Coordinated with external institutions, including employment-support organisations.</li>
-                            <li>Organised information sessions on career fields, vocational training, and study options.</li>
+                            <li data-i18n="exp4.b1">Advised young people and parents on education options, vocational pathways, and careers.</li>
+                            <li data-i18n="exp4.b2">Assessed prospective students’ suitability based on their experience, interests, and profiles.</li>
+                            <li data-i18n="exp4.b3">Coordinated with external institutions, including employment-support organisations.</li>
+                            <li data-i18n="exp4.b4">Organised information sessions on career fields, vocational training, and study options.</li>
                         </ul>
                     </div>
                 </div>
@@ -134,38 +142,38 @@
         </section>
 
         <section class="education" id="education">
-            <h2 class="heading">Education</h2>
+            <h2 class="heading" data-i18n="edu.title">Education</h2>
             <div class="timeline-items">
 
                 <div class="timeline-item">
-                    <div class="timeline-date">2017 – 2021</div>
+                    <div class="timeline-date" data-i18n="edu1.date">2017 – 2021</div>
                     <div class="timeline-content">
-                        <h3>Bachelor’s Degree in Applied Tourism</h3>
-                        <p>Bali Tourism Polytechnic · Bali, Indonesia</p>
+                        <h3 data-i18n="edu1.title">Bachelor’s Degree in Applied Tourism</h3>
+                        <p data-i18n="edu1.org">Bali Tourism Polytechnic · Bali, Indonesia</p>
                     </div>
                 </div>
 
                 <div class="timeline-item">
-                    <div class="timeline-date">2014 – 2017</div>
+                    <div class="timeline-date" data-i18n="edu2.date">2014 – 2017</div>
                     <div class="timeline-content">
-                        <h3>Senior High School – Science</h3>
-                        <p>MAN Pinrang (State Islamic Senior High School) · Pinrang, Indonesia</p>
+                        <h3 data-i18n="edu2.title">Senior High School – Science</h3>
+                        <p data-i18n="edu2.org">MAN Pinrang (State Islamic Senior High School) · Pinrang, Indonesia</p>
                     </div>
                 </div>
 
                 <div class="timeline-item">
-                    <div class="timeline-date">2011 – 2014</div>
+                    <div class="timeline-date" data-i18n="edu3.date">2011 – 2014</div>
                     <div class="timeline-content">
-                        <h3>Junior High School</h3>
-                        <p>MTsN Pinrang (State Islamic Junior High School) · Pinrang, Indonesia</p>
+                        <h3 data-i18n="edu3.title">Junior High School</h3>
+                        <p data-i18n="edu3.org">MTsN Pinrang (State Islamic Junior High School) · Pinrang, Indonesia</p>
                     </div>
                 </div>
 
                 <div class="timeline-item">
-                    <div class="timeline-date">Graduated 2011</div>
+                    <div class="timeline-date" data-i18n="edu4.date">Graduated 2011</div>
                     <div class="timeline-content">
-                        <h3>Elementary School</h3>
-                        <p>SDN 31 Duampanua · Pinrang, Indonesia</p>
+                        <h3 data-i18n="edu4.title">Elementary School</h3>
+                        <p data-i18n="edu4.org">SDN 31 Duampanua · Pinrang, Indonesia</p>
                     </div>
                 </div>
 
@@ -173,34 +181,34 @@
         </section>
 
         <section class="services" id="skills">
-            <h2 class="heading">Skills</h2>
+            <h2 class="heading" data-i18n="skills.title">Skills</h2>
             <div class="services-container">
 
                 <div class="services-box">
                     <div class="services-info">
-                        <h4>Tourism &amp; Hospitality</h4>
-                        <p>Foundations in tourism and destination management from a Bachelor’s degree in Applied Tourism, with a strong focus on guest-oriented, person-centred service.</p>
+                        <h4 data-i18n="skill1.title">Tourism &amp; Hospitality</h4>
+                        <p data-i18n="skill1.text">Foundations in tourism and destination management from a Bachelor’s degree in Applied Tourism, with a strong focus on guest-oriented, person-centred service.</p>
                     </div>
                 </div>
 
                 <div class="services-box">
                     <div class="services-info">
-                        <h4>Education Consultancy</h4>
-                        <p>Guiding students and families on study programmes, vocational training, entry requirements, and career prospects — including information sessions and presentations.</p>
+                        <h4 data-i18n="skill2.title">Education Consultancy</h4>
+                        <p data-i18n="skill2.text">Guiding students and families on study programmes, vocational training, entry requirements, and career prospects — including information sessions and presentations.</p>
                     </div>
                 </div>
 
                 <div class="services-box">
                     <div class="services-info">
-                        <h4>Management &amp; Coordination</h4>
-                        <p>Managerial and operational coordination, stakeholder relations with external institutions, organisation, and self-management.</p>
+                        <h4 data-i18n="skill3.title">Management &amp; Coordination</h4>
+                        <p data-i18n="skill3.text">Managerial and operational coordination, stakeholder relations with external institutions, organisation, and self-management.</p>
                     </div>
                 </div>
 
                 <div class="services-box">
                     <div class="services-info">
-                        <h4>Communication &amp; Intercultural Skills</h4>
-                        <p>Working confidently in multicultural teams in Indonesia and Germany, supported by Indonesian, German (B2), and English, plus solid digital / IT skills.</p>
+                        <h4 data-i18n="skill4.title">Communication &amp; Intercultural Skills</h4>
+                        <p data-i18n="skill4.text">Working confidently in multicultural teams in Indonesia and Germany, supported by Indonesian, German (B2), and English, plus solid digital / IT skills.</p>
                     </div>
                 </div>
 
@@ -208,30 +216,30 @@
         </section>
 
         <section class="contact" id="contact">
-            <h2 class="heading">Contact <span>Me</span></h2>
+            <h2 class="heading" data-i18n="contact.title">Contact <span>Me</span></h2>
 
             <div class="contact-info">
                 <a href="mailto:zalrizalmahenra@gmail.com"><i class='bx bx-envelope'></i> zalrizalmahenra@gmail.com</a>
-                <a href="https://api.whatsapp.com/send?phone=4915754950599&text=Halo%20Yusril%2C%20saya%20tertarik%20untuk%20bekerja%20sama%20dengan%20Anda." target="_blank" rel="noopener"><i class='bx bxl-whatsapp'></i> WhatsApp</a>
-                <span><i class='bx bx-map'></i> Bonn, Germany</span>
+                <a href="https://api.whatsapp.com/send?phone=4915754950599&amp;text=Halo%20Yusril%2C%20saya%20tertarik%20untuk%20bekerja%20sama%20dengan%20Anda." target="_blank" rel="noopener"><i class='bx bxl-whatsapp'></i> WhatsApp</a>
+                <span><i class='bx bx-map'></i> <b data-i18n="contact.city">Bonn, Germany</b></span>
             </div>
 
             <form action="https://api.web3forms.com/submit" method="POST">
                 <div class="input-group">
                     <div class="input-box">
-                        <input type="text" name="full_name" placeholder="Full Name" required>
-                        <input id="email" name="email" type="email" placeholder="Email" required>
+                        <input type="text" name="full_name" placeholder="Full Name" data-i18n-placeholder="form.name" required>
+                        <input id="email" name="email" type="email" placeholder="Email" data-i18n-placeholder="form.email" required>
                     </div>
                     <div class="input-box">
-                        <input type="tel" name="phone_number" placeholder="Phone Number">
-                        <input type="text" name="subject" placeholder="Subject">
+                        <input type="tel" name="phone_number" placeholder="Phone Number" data-i18n-placeholder="form.phone">
+                        <input type="text" name="subject" placeholder="Subject" data-i18n-placeholder="form.subject">
                     </div>
                 </div>
 
                 <div class="input-group-2">
-                    <textarea id="message" cols="30" rows="10" name="your_message" placeholder="Your Message" required></textarea>
+                    <textarea id="message" cols="30" rows="10" name="your_message" placeholder="Your Message" data-i18n-placeholder="form.message" required></textarea>
                     <input type="hidden" name="access_key" value="342a9748-6194-4f1f-8370-679e7629733a">
-                    <input type="submit" value="Send Message" class="btn">
+                    <input type="submit" value="Send Message" data-i18n-value="form.send" class="btn">
                 </div>
             </form>
         </section>
@@ -239,45 +247,39 @@
             <footer class="footer">
                 <div class="social">
                     <a href="https://www.instagram.com/a.zal_m/" target="_blank" rel="noopener" aria-label="Instagram"><i class='bx bxl-instagram-alt'></i></a>
-                    <a href="https://api.whatsapp.com/send?phone=4915754950599&text=Halo%20Yusril%2C%20saya%20tertarik%20untuk%20bekerja%20sama%20dengan%20Anda." target="_blank" rel="noopener" aria-label="WhatsApp"><i class='bx bxl-whatsapp'></i></a>
+                    <a href="https://api.whatsapp.com/send?phone=4915754950599&amp;text=Halo%20Yusril%2C%20saya%20tertarik%20untuk%20bekerja%20sama%20dengan%20Anda." target="_blank" rel="noopener" aria-label="WhatsApp"><i class='bx bxl-whatsapp'></i></a>
                     <a href="mailto:zalrizalmahenra@gmail.com" aria-label="Email"><i class='bx bx-envelope'></i></a>
                 </div>
 
                 <ul class="list">
-                    <li><a href="#about">About</a></li>
-                    <li><a href="#experience">Experience</a></li>
-                    <li><a href="#education">Education</a></li>
-                    <li><a href="#skills">Skills</a></li>
-                    <li><a href="#contact">Contact</a></li>
+                    <li><a href="#about" data-i18n="nav.about">About</a></li>
+                    <li><a href="#experience" data-i18n="nav.experience">Experience</a></li>
+                    <li><a href="#education" data-i18n="nav.education">Education</a></li>
+                    <li><a href="#skills" data-i18n="nav.skills">Skills</a></li>
+                    <li><a href="#contact" data-i18n="nav.contact">Contact</a></li>
                 </ul>
-                <p class="copyright">
-                    © Yusril Rizal Mahenra | All Rights Reserved | 2026
-                </p>
+                <p class="copyright" data-i18n="footer.copy">© Yusril Rizal Mahenra | All Rights Reserved | 2026</p>
             </footer>
-        
-
-
 
         <!-- Asisten AI (Claude) -->
-        <button class="chat-toggle" id="chat-toggle" aria-label="Buka chat AI">
+        <button class="chat-toggle" id="chat-toggle" aria-label="Open AI chat" data-i18n-aria="chat.open">
             <i class='bx bx-message-rounded-dots'></i>
         </button>
         <div class="chat-box" id="chat-box" hidden>
             <div class="chat-header">
-                <span>Tanya AI tentang Yusril</span>
-                <button id="chat-close" aria-label="Tutup chat"><i class='bx bx-x'></i></button>
+                <span data-i18n="chat.title">Ask AI about Yusril</span>
+                <button id="chat-close" aria-label="Close chat" data-i18n-aria="chat.close"><i class='bx bx-x'></i></button>
             </div>
             <div class="chat-messages" id="chat-messages">
-                <div class="chat-msg assistant">Halo! 👋 Saya asisten AI Yusril. Mau tahu apa tentang dia?</div>
+                <div class="chat-msg assistant" data-i18n="chat.greeting">Hi! 👋 I'm Yusril's AI assistant. What would you like to know?</div>
             </div>
             <form class="chat-form" id="chat-form">
-                <input type="text" id="chat-input" placeholder="Tulis pertanyaan..." autocomplete="off" maxlength="2000" required>
-                <button type="submit" aria-label="Kirim"><i class='bx bxs-send'></i></button>
+                <input type="text" id="chat-input" placeholder="Type a question..." data-i18n-placeholder="chat.placeholder" autocomplete="off" maxlength="2000" required>
+                <button type="submit" aria-label="Send" data-i18n-aria="chat.send"><i class='bx bxs-send'></i></button>
             </form>
         </div>
 
+        <script src="i18n.js"></script>
         <script src="script.js"></script>
-
-            
     </body>
 </html>

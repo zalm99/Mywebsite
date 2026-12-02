@@ -30,7 +30,8 @@ body{
     top: 0;
     left: 0;
     width: 100%;
-    padding: 4em 12% 4em;
+    padding: 2.5rem 6%;
+    gap: 2rem;
     background: rgba(0, 0, 0, 0.3);
     backdrop-filter: blur(10px);
     display: flex;
@@ -40,6 +41,7 @@ body{
 }
 .logo{
     font-size: 3rem;
+    white-space: nowrap;
     color: var(--text-color);
     font-weight: 800;
     cursor: pointer;
@@ -54,8 +56,9 @@ body{
 #navbar a{
     font-size: 1.8rem;
     color: var(--text-color);
-    margin-left: 4rem;
+    margin-left: 2.4rem;
     font-weight: 500;
+    white-space: nowrap;
     transition: 0.3s ease;
     border-bottom: 3px solid transparent;
 }
@@ -63,6 +66,35 @@ body{
 #navbar a.active{
     color: var(--main-color);
     border-bottom: 3px solid var(--main-color);
+}
+.header-right{
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    order: 3;
+}
+.lang-switch{
+    display: flex;
+    border: 2px solid var(--main-color);
+    border-radius: 2rem;
+    overflow: hidden;
+}
+.lang-switch button{
+    background: transparent;
+    color: var(--text-color);
+    font-family: inherit;
+    font-size: 1.4rem;
+    font-weight: 600;
+    padding: 0.5rem 1.2rem;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+.lang-switch button:hover{
+    color: var(--main-color);
+}
+.lang-switch button.active{
+    background: var(--main-color);
+    color: var(--bg-color);
 }
 #menu-icon{
     font-size: 3.6rem;
@@ -182,6 +214,9 @@ span{
     font-weight: 600;
     min-width: 280px;
 }
+.ta-prefix{
+    font-weight: inherit;
+}
 .text-animation span{
     position: relative;
     white-space: nowrap;
@@ -189,7 +224,7 @@ span{
 .text-animation span::before{
     content: "Tourism Graduate";
     color: var(--main-color);
-    animation: words 18s infinite;
+    animation: words-en 18s infinite;
 }
 .text-animation span::after{
     content:"";
@@ -206,7 +241,7 @@ span{
         border-left: 2px solid var(--main-color);
     }
 }
-@keyframes words{
+@keyframes words-en{
     0%,
     20%{
         content: "Tourism Graduate";
@@ -227,6 +262,58 @@ span{
     100%{
         content: "Global Communicator";
     }
+}
+@keyframes words-de{
+    0%,
+    20%{
+        content: "Tourismus-Absolvent";
+    }
+    21%,
+    40%{
+        content: "Bildungsberater";
+    }
+    41%,
+    60%{
+        content: "Hospitality-Profi";
+    }
+    61%,
+    80%{
+        content: "Betreuungsprofi";
+    }
+    81%,
+    100%{
+        content: "Kommunikationstalent";
+    }
+}
+@keyframes words-id{
+    0%,
+    20%{
+        content: "Lulusan Pariwisata";
+    }
+    21%,
+    40%{
+        content: "Konsultan Pendidikan";
+    }
+    41%,
+    60%{
+        content: "Ahli Hospitality";
+    }
+    61%,
+    80%{
+        content: "Pendamping Disabilitas";
+    }
+    81%,
+    100%{
+        content: "Komunikator Global";
+    }
+}
+html[lang="de"] .text-animation span::before{
+    content: "Tourismus-Absolvent";
+    animation-name: words-de;
+}
+html[lang="id"] .text-animation span::before{
+    content: "Lulusan Pariwisata";
+    animation-name: words-id;
 }
 @keyframes typing{
     10%,
@@ -635,13 +722,7 @@ span{
         gap: 6rem;
     }
 }
-@media only screen and (max-width: 991px){
-    .header{
-        padding: 2rem 4%;
-    }
-    section{
-        padding: 10rem 4% 4rem;
-    }
+@media only screen and (max-width: 1280px){
     #menu-icon{
         display: block;
         cursor: pointer;
@@ -668,6 +749,14 @@ span{
         font-size: 2rem;
         margin: 3rem 0;
         color: white;
+    }
+}
+@media only screen and (max-width: 991px){
+    .header{
+        padding: 2rem 4%;
+    }
+    section{
+        padding: 10rem 4% 4rem;
     }
     .home{
         flex-direction: column-reverse;
@@ -732,7 +821,17 @@ span{
 }
 @media only screen and (max-width: 480px){
     .logo{
-        font-size: 2.4rem;
+        font-size: 2rem;
+    }
+    .header-right{
+        gap: 1.2rem;
+    }
+    .lang-switch button{
+        padding: 0.4rem 0.8rem;
+        font-size: 1.2rem;
+    }
+    .ta-prefix{
+        display: block;
     }
     .home-content h1{
         font-size: 4.8rem;
