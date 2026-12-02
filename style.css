@@ -475,7 +475,12 @@ section{
     box-shadow: var(--shadow-lg);
     animation: bob 6s ease-in-out infinite;
 }
+.home-img{
+    display: grid;
+}
 .home-img img{
+    grid-area: 1 / 1;
+    height: auto;
     width: clamp(24rem, 30vw, 38rem);
     aspect-ratio: 1 / 1;
     object-fit: cover;
@@ -1602,4 +1607,28 @@ section{
 /* Animasi scroll (.reveal) tidak boleh menimpa efek angkat saat hover */
 .js .ws-banner.reveal.visible:hover{
     transform: translateY(-6px);
+}
+
+/* Foto hero bergantian (Berlin / Heidelberg) */
+.hero-photo{
+    opacity: 0;
+    transition: opacity 1.2s ease;
+}
+.hero-photo.active{
+    opacity: 1;
+}
+.photo-place{
+    position: absolute;
+    left: 50%;
+    bottom: -1.2rem;
+    transform: translateX(-50%);
+    padding: 0.5rem 1.4rem;
+    border-radius: 99rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    font-size: 1.35rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: opacity 0.4s ease;
 }
