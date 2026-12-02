@@ -77,6 +77,7 @@ loginForm.addEventListener('submit', async e => {
         passwordInput.value = '';
         loginStatus.textContent = '';
         showDashboard(true);
+        loadModeration();
     } catch (err) {
         loginStatus.className = 'form-status error';
         loginStatus.textContent = err.message;
@@ -101,6 +102,7 @@ tabs.forEach(tab => tab.addEventListener('click', () => {
         t.setAttribute('aria-selected', active);
     });
     panels.forEach(p => { p.hidden = p.dataset.panel !== tab.dataset.role; });
+    if (tab.dataset.role === 'moderation') loadModeration();
 }));
 
 // ===== Simpan isian di browser ini saja =====
@@ -151,3 +153,97 @@ document.querySelectorAll('[data-run]').forEach(button => {
         }
     });
 });
+
+// ===== Moderasi Werkstatt =====
+async function callAdmin(payload) {
+    const res = await fetch('/api/werkstatt-admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password, ...payload }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Terjadi kesalahan (' + res.status + ')');
+    return data;
+}
+
+function modItem(item, approved) {
+    const box = document.createElement('div');
+    box.className = 'mod-item';
+    const type = document.createElement('div');
+    type.className = 'mod-type';
+    type.textContent = item.type === 'project' ? '📂 Proyek · ' + item.category : '💬 Feedback · ' + item.topic;
+    box.appendChild(type);
+    if (item.title) {
+        const h = document.createElement('h4');
+        h.textContent = item.title;
+        box.appendChild(h);
+    }
+    const p = document.createElement('p');
+    p.textContent = item.description || item.message;
+    box.appendChild(p);
+    const meta = document.createElement('div');
+    meta.className = 'mod-meta muted';
+    meta.textContent = (item.name || 'Anonym') + ' · ' + new Date(item.createdAt).toLocaleString('id-ID') + (item.link ? ' · ' + item.link : '');
+    box.appendChild(meta);
+
+    const actions = document.createElement('div');
+    actions.className = 'mod-actions';
+    if (!approved) {
+        const ok = document.createElement('button');
+        ok.type = 'button';
+        ok.className = 'btn btn-sm';
+        ok.textContent = '✓ Setujui';
+        ok.addEventListener('click', () => moderate('approve', item.id));
+        actions.appendChild(ok);
+    }
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'btn btn-sm btn-danger';
+    del.textContent = '🗑 Hapus';
+    del.addEventListener('click', () => { if (confirm('Hapus kiriman ini secara permanen?')) moderate('delete', item.id); });
+    actions.appendChild(del);
+    box.appendChild(actions);
+    return box;
+}
+
+function fillList(container, list, approved) {
+    container.textContent = '';
+    if (!list.length) {
+        const empty = document.createElement('p');
+        empty.className = 'mod-empty';
+        empty.textContent = approved ? 'Belum ada yang tampil.' : 'Tidak ada kiriman baru. 🎉';
+        container.appendChild(empty);
+        return;
+    }
+    list.forEach(item => container.appendChild(modItem(item, approved)));
+}
+
+async function loadModeration() {
+    const pendingBox = document.getElementById('mod-pending');
+    const approvedBox = document.getElementById('mod-approved');
+    pendingBox.textContent = 'Memuat...';
+    try {
+        const [pending, approved] = await Promise.all([callAdmin({ action: 'pending' }), callAdmin({ action: 'approved' })]);
+        document.getElementById('mod-demo').hidden = !pending.demo;
+        fillList(pendingBox, pending.items, false);
+        fillList(approvedBox, approved.items, true);
+        const badge = document.getElementById('pending-badge');
+        badge.textContent = String(pending.items.length);
+        badge.hidden = pending.items.length === 0;
+    } catch (err) {
+        pendingBox.textContent = err.message;
+    }
+}
+
+async function moderate(action, id) {
+    try {
+        await callAdmin({ action, id });
+        showToast(action === 'approve' ? 'Disetujui, sekarang tampil di Werkstatt.' : 'Dihapus.');
+        loadModeration();
+    } catch (err) {
+        showToast(err.message);
+    }
+}
+
+// Tampilkan jumlah kiriman baru saat Studio dibuka
+if (password) loadModeration();

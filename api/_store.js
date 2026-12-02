@@ -1,0 +1,70 @@
+// Penyimpanan data Werkstatt di Upstash Redis (lewat REST API).
+// File diawali "_" sehingga Vercel tidak menjadikannya endpoint.
+// Tanpa konfigurasi Redis (misalnya saat development lokal), data disimpan
+// sementara di memori dan hilang saat server dimatikan.
+
+const URL_ = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+const TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+
+export const usingMemory = !(URL_ && TOKEN);
+
+// ---------- Penyimpanan sementara di memori (hanya untuk lokal) ----------
+const mem = new Map();
+const memExpiry = new Map();
+function memGet(key) {
+  const exp = memExpiry.get(key);
+  if (exp && exp < Date.now()) { mem.delete(key); memExpiry.delete(key); }
+  return mem.get(key);
+}
+function runMemory([cmd, key, ...args]) {
+  switch (cmd.toUpperCase()) {
+    case "GET": return memGet(key) ?? null;
+    case "SET": mem.set(key, args[0]); return "OK";
+    case "DEL": return mem.delete(key) ? 1 : 0;
+    case "INCR": { const v = Number(memGet(key) || 0) + 1; mem.set(key, String(v)); return v; }
+    case "EXPIRE": memExpiry.set(key, Date.now() + Number(args[0]) * 1000); return 1;
+    case "LPUSH": { const l = memGet(key) || []; l.unshift(...args.reverse()); mem.set(key, l); return l.length; }
+    case "LRANGE": { const l = memGet(key) || []; const end = Number(args[1]); return l.slice(Number(args[0]), end === -1 ? undefined : end + 1); }
+    case "LREM": { const l = memGet(key) || []; const n = l.filter((x) => x !== args[1]); mem.set(key, n); return l.length - n.length; }
+    case "HINCRBY": { const h = memGet(key) || {}; h[args[0]] = (h[args[0]] || 0) + Number(args[1]); mem.set(key, h); return h[args[0]]; }
+    case "HGETALL": { const h = memGet(key) || {}; return Object.entries(h).flat().map(String); }
+    case "MGET": return [key, ...args].map((k) => memGet(k) ?? null);
+    default: throw new Error("Perintah memori tidak didukung: " + cmd);
+  }
+}
+
+// ---------- API ----------
+// pipeline([[cmd, ...args], ...]) -> [hasil, ...]
+export async function pipeline(commands) {
+  if (commands.length === 0) return [];
+  if (usingMemory && process.env.VERCEL) {
+    // Di Vercel memori tidak bertahan antar permintaan: jangan pura-pura menyimpan
+    const err = new Error("Datenbank ist noch nicht eingerichtet.");
+    err.notConfigured = true;
+    throw err;
+  }
+  if (usingMemory) return commands.map((c) => runMemory(c.map(String)));
+  const res = await fetch(`${URL_}/pipeline`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify(commands.map((c) => c.map(String))),
+  });
+  if (!res.ok) throw new Error(`Redis error ${res.status}`);
+  const data = await res.json();
+  return data.map((r) => {
+    if (r.error) throw new Error(`Redis: ${r.error}`);
+    return r.result;
+  });
+}
+
+export async function cmd(...args) {
+  const [result] = await pipeline([args]);
+  return result;
+}
+
+// HGETALL dari REST berupa array [field, value, ...] -> objek
+export function pairsToObject(arr) {
+  const out = {};
+  for (let i = 0; i + 1 < (arr || []).length; i += 2) out[arr[i]] = Number(arr[i + 1]);
+  return out;
+}

@@ -171,9 +171,9 @@ img{
 }
 #navbar a{
     position: relative;
-    font-size: 1.6rem;
+    font-size: 1.5rem;
     font-weight: 500;
-    margin-left: 2.6rem;
+    margin-left: 2rem;
     color: var(--muted);
     white-space: nowrap;
     transition: color 0.25s ease;
@@ -1278,7 +1278,7 @@ section{
 }
 
 /* ---------- Responsif ---------- */
-@media (max-width: 1280px){
+@media (max-width: 1360px){
     #menu-icon{
         display: block;
     }
@@ -1431,4 +1431,175 @@ section{
 }
 .contact-info b{
     font-weight: inherit;
+}
+
+/* Link menu ke Praxis-Werkstatt */
+.nav-new{
+    display: inline-block;
+    margin-left: 0.3rem;
+    padding: 0.1rem 0.7rem;
+    border-radius: 99rem;
+    background: var(--accent);
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    vertical-align: 0.15em;
+}
+#navbar a.nav-werkstatt{
+    color: var(--primary);
+    font-weight: 600;
+}
+
+/* ---------- Banner Praxis-Werkstatt ---------- */
+.ws-banner-wrap{
+    padding-top: 4rem;
+    padding-bottom: 2rem;
+}
+.ws-banner{
+    position: relative;
+    max-width: 120rem;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 4rem;
+    align-items: center;
+    padding: 4.8rem 5.6rem;
+    border-radius: 3rem;
+    background:
+        linear-gradient(var(--surface), var(--surface)) padding-box,
+        linear-gradient(120deg, var(--primary), var(--grad-end), var(--accent)) border-box;
+    border: 3px solid transparent;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    color: var(--text);
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+.ws-banner::before{
+    content: "";
+    position: absolute;
+    right: -10rem;
+    top: -10rem;
+    width: 40rem;
+    height: 40rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--blob-1), transparent 65%);
+    pointer-events: none;
+}
+.ws-banner:hover{
+    transform: translateY(-6px);
+    box-shadow: 0 30px 60px -24px rgba(15, 118, 110, 0.45);
+}
+.wsb-text,
+.wsb-art{
+    position: relative;
+    z-index: 1;
+}
+.wsb-eyebrow{
+    display: inline-block;
+    padding: 0.4rem 1.4rem;
+    border-radius: 99rem;
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-soft);
+}
+.wsb-title{
+    font-size: clamp(3.2rem, 4.5vw, 4.6rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin: 1.4rem 0 1.2rem;
+}
+.wsb-title span{
+    background: linear-gradient(90deg, var(--primary), var(--grad-end));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.wsb-text > p{
+    color: var(--muted);
+    font-size: 1.6rem;
+    max-width: 56rem;
+}
+.wsb-features{
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin: 2rem 0 2.6rem;
+}
+.wsb-features li{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 1.4rem;
+    border-radius: 99rem;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+.wsb-btn i{
+    font-size: 2rem;
+}
+.wsb-arrow{
+    transition: transform 0.3s ease;
+}
+.ws-banner:hover .wsb-arrow{
+    transform: translateX(6px);
+}
+.wsb-note{
+    display: block;
+    margin-top: 1rem;
+    font-size: 1.3rem;
+    color: var(--muted);
+}
+.wsb-art{
+    position: relative;
+    height: 26rem;
+}
+.wsb-card{
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 10rem;
+    height: 12.4rem;
+    font-size: 4.6rem;
+    border-radius: 1.8rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+    transition: transform 0.45s ease;
+}
+.wsb-card.c1{ left: 8%;  top: 10%; transform: rotate(-12deg); }
+.wsb-card.c2{ left: 32%; top: 0;   transform: rotate(-3deg); }
+.wsb-card.c3{ left: 56%; top: 8%;  transform: rotate(7deg); }
+.wsb-card.c4{ left: 30%; top: 46%; transform: rotate(4deg); background: #fef3c7; }
+/* Saat banner disentuh kursor, kartu-kartu "dikocok" ke luar */
+.ws-banner:hover .c1{ transform: rotate(-20deg) translate(-12px, -6px); }
+.ws-banner:hover .c2{ transform: rotate(-6deg) translateY(-14px); }
+.ws-banner:hover .c3{ transform: rotate(15deg) translate(12px, -6px); }
+.ws-banner:hover .c4{ transform: rotate(-4deg) translateY(10px); }
+
+@media (max-width: 991px){
+    .ws-banner{
+        grid-template-columns: 1fr;
+        padding: 3.6rem 3rem;
+        text-align: left;
+    }
+    .wsb-art{
+        height: 18rem;
+        order: -1;
+    }
+    .wsb-card{ width: 8rem; height: 10rem; font-size: 3.6rem; }
+}
+@media (max-width: 480px){
+    .ws-banner{ padding: 2.8rem 2.2rem; border-radius: 2.2rem; }
+}
+/* Animasi scroll (.reveal) tidak boleh menimpa efek angkat saat hover */
+.js .ws-banner.reveal.visible:hover{
+    transform: translateY(-6px);
 }

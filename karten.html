@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="robots" content="noindex, nofollow">
+        <title>Bildkarten drucken</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="karten.css">
+    </head>
+    <body>
+        <!-- Panel kontrol: tidak ikut dicetak -->
+        <header class="toolbar no-print">
+            <div class="toolbar-inner">
+                <div>
+                    <h1>🖨️ Bildkarten drucken</h1>
+                    <p>Text anklicken zum Bearbeiten. Fotofeld anklicken, um ein Foto auszuwählen. Alles bleibt <strong>nur in diesem Browser</strong> und wird nirgendwo hochgeladen.</p>
+                </div>
+                <div class="toolbar-actions">
+                    <label class="check"><input type="checkbox" id="opt-checklist" checked> Checkliste</label>
+                    <label class="check"><input type="checkbox" id="opt-ampel" checked> Ampelkarten</label>
+                    <label class="check"><input type="checkbox" id="opt-auftrag" checked> Auftragskarte</label>
+                    <button type="button" class="btn" id="print"><span aria-hidden="true">🖨️</span> Drucken</button>
+                    <button type="button" class="btn btn-light" id="reset">Zurücksetzen</button>
+                    <a href="/werkstatt" class="btn btn-light">← Werkstatt</a>
+                </div>
+            </div>
+            <p class="privacy">⚠️ Fotos von Klient*innen nur mit deren Einverständnis und nach Absprache mit der Einrichtung verwenden. Nach dem Drucken „Zurücksetzen“ drücken, besonders an gemeinsam genutzten Geräten.</p>
+        </header>
+
+        <main id="sheets"></main>
+
+        <input type="file" id="photo-input" accept="image/*" hidden>
+        <script src="karten.js"></script>
+    </body>
+</html>

@@ -261,6 +261,56 @@ const TRANSLATIONS = {
     "de": "Privater Bereich, Passwort erforderlich",
     "id": "Area pribadi, butuh password"
   },
+  "wsb.eyebrow": {
+    "en": "New · for HEP trainees",
+    "de": "Neu · für HEP-Azubis",
+    "id": "Baru · untuk Azubi HEP"
+  },
+  "wsb.title": {
+    "en": "Praxis-<span>Werkstatt</span>",
+    "de": "Praxis-<span>Werkstatt</span>",
+    "id": "Praxis-<span>Werkstatt</span>"
+  },
+  "wsb.desc": {
+    "en": "Free tools and templates for the Heilerziehungspflege training: print picture cards, a Praxisbesuch outline, and a place to share projects and feedback with classmates.",
+    "de": "Kostenlose Werkzeuge und Vorlagen für die HEP-Ausbildung: Bildkarten drucken, eine Gliederung für den Praxisbesuch und ein Ort, um Projekte und Feedback mit Mitschüler*innen zu teilen.",
+    "id": "Alat dan template gratis untuk Ausbildung Heilerziehungspflege: cetak Bildkarten, kerangka Praxisbesuch, dan tempat berbagi proyek serta feedback dengan teman kelas."
+  },
+  "wsb.f1": {
+    "en": "Picture card generator",
+    "de": "Bildkarten-Generator",
+    "id": "Generator Bildkarten"
+  },
+  "wsb.f2": {
+    "en": "Praxisbesuch outline",
+    "de": "Gliederung Praxisbesuch",
+    "id": "Kerangka Praxisbesuch"
+  },
+  "wsb.f3": {
+    "en": "Projects &amp; feedback",
+    "de": "Projekte &amp; Feedback",
+    "id": "Proyek &amp; feedback"
+  },
+  "wsb.btn": {
+    "en": "Open the Werkstatt",
+    "de": "Zur Werkstatt",
+    "id": "Buka Werkstatt"
+  },
+  "wsb.note": {
+    "en": "The page is in German",
+    "de": "Seite auf Deutsch",
+    "id": "Halaman berbahasa Jerman"
+  },
+  "nav.werkstatt": {
+    "en": "Werkstatt",
+    "de": "Werkstatt",
+    "id": "Werkstatt"
+  },
+  "nav.new": {
+    "en": "New",
+    "de": "Neu",
+    "id": "Baru"
+  },
   "nav.office": {
     "en": "AI Office",
     "de": "KI-Büro",
