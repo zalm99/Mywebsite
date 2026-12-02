@@ -30,7 +30,8 @@ body{
     top: 0;
     left: 0;
     width: 100%;
-    padding: 4em 12% 4em;
+    padding: 2.5rem 6%;
+    gap: 2rem;
     background: rgba(0, 0, 0, 0.3);
     backdrop-filter: blur(10px);
     display: flex;
@@ -40,6 +41,7 @@ body{
 }
 .logo{
     font-size: 3rem;
+    white-space: nowrap;
     color: var(--text-color);
     font-weight: 800;
     cursor: pointer;
@@ -54,8 +56,9 @@ body{
 #navbar a{
     font-size: 1.8rem;
     color: var(--text-color);
-    margin-left: 4rem;
+    margin-left: 2.4rem;
     font-weight: 500;
+    white-space: nowrap;
     transition: 0.3s ease;
     border-bottom: 3px solid transparent;
 }
@@ -63,6 +66,35 @@ body{
 #navbar a.active{
     color: var(--main-color);
     border-bottom: 3px solid var(--main-color);
+}
+.header-right{
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    order: 3;
+}
+.lang-switch{
+    display: flex;
+    border: 2px solid var(--main-color);
+    border-radius: 2rem;
+    overflow: hidden;
+}
+.lang-switch button{
+    background: transparent;
+    color: var(--text-color);
+    font-family: inherit;
+    font-size: 1.4rem;
+    font-weight: 600;
+    padding: 0.5rem 1.2rem;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+.lang-switch button:hover{
+    color: var(--main-color);
+}
+.lang-switch button.active{
+    background: var(--main-color);
+    color: var(--bg-color);
 }
 #menu-icon{
     font-size: 3.6rem;
@@ -110,6 +142,8 @@ span{
     position: relative;
     top: 3rem;
     width: 32vh;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
     border-radius: 50%;
     box-shadow: 0 0 25px var(--main-color);
     cursor: pointer;
@@ -148,7 +182,7 @@ span{
     background-color: var(--main-color);
 }
 .btn{
-    display: inline block;
+    display: inline-block;
     padding: 1rem 2.8rem;
     background: var(--main-color);
     box-shadow: 0 0 25px var(--main-color);
@@ -180,13 +214,17 @@ span{
     font-weight: 600;
     min-width: 280px;
 }
+.ta-prefix{
+    font-weight: inherit;
+}
 .text-animation span{
     position: relative;
+    white-space: nowrap;
 }
 .text-animation span::before{
-    content: "Web Developer";
+    content: "Tourism Graduate";
     color: var(--main-color);
-    animation: words 18s infinite;
+    animation: words-en 18s infinite;
 }
 .text-animation span::after{
     content:"";
@@ -203,27 +241,79 @@ span{
         border-left: 2px solid var(--main-color);
     }
 }
-@keyframes words{
+@keyframes words-en{
     0%,
     20%{
-        content: "Frontend Developer";
+        content: "Tourism Graduate";
     }
     21%,
     40%{
-        content: "Web Designer";
+        content: "Education Consultant";
     }
     41%,
     60%{
-        content: "UI / UX Designer";
+        content: "Hospitality Professional";
     }
     61%,
     80%{
-        content: "Web Developer";
+        content: "Care Professional";
     }
     81%,
     100%{
-        content: "Software Tester";
+        content: "Global Communicator";
     }
+}
+@keyframes words-de{
+    0%,
+    20%{
+        content: "Tourismus-Absolvent";
+    }
+    21%,
+    40%{
+        content: "Bildungsberater";
+    }
+    41%,
+    60%{
+        content: "Hospitality-Profi";
+    }
+    61%,
+    80%{
+        content: "Betreuungsprofi";
+    }
+    81%,
+    100%{
+        content: "Kommunikationstalent";
+    }
+}
+@keyframes words-id{
+    0%,
+    20%{
+        content: "Lulusan Pariwisata";
+    }
+    21%,
+    40%{
+        content: "Konsultan Pendidikan";
+    }
+    41%,
+    60%{
+        content: "Ahli Hospitality";
+    }
+    61%,
+    80%{
+        content: "Pendamping Disabilitas";
+    }
+    81%,
+    100%{
+        content: "Komunikator Global";
+    }
+}
+html[lang="de"] .text-animation span::before{
+    content: "Tourismus-Absolvent";
+    animation-name: words-de;
+}
+html[lang="id"] .text-animation span::before{
+    content: "Lulusan Pariwisata";
+    animation-name: words-id;
 }
 @keyframes typing{
     10%,
@@ -415,7 +505,7 @@ span{
     min-height: 550px;
     max-width: 450px;
     background-color: black;
-    border: 3px solid rgba(238, 238, 238, 0,2);
+    border: 3px solid rgba(238, 238, 238, 0.2);
     border-radius: 2rem;
     margin: 0 2rem;
     padding: 30px 60px;
@@ -440,7 +530,7 @@ span{
 .testimonial-item p{
     font-size: 1.3rem;
 }
-#star{
+.star{
     color: gold;
     font-size: 2rem;
 }
@@ -536,103 +626,333 @@ span{
     font-size: 16px;
     color: white;
 }
-@media only screen and (min-height: 926px) and (orientation: portrait)
-{
+/* ===== About ===== */
+.about{
+    background: var(--second-bg-color);
+    min-height: auto;
+}
+.about-content{
+    max-width: 1000px;
+    margin: 0 auto;
+}
+.about-content > p{
+    font-size: 1.8rem;
+    line-height: 1.8;
+    margin-bottom: 2rem;
+}
+.about-grid{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2.5rem;
+    margin-top: 4rem;
+}
+.about-card{
+    background: var(--bg-color);
+    border: 2px solid var(--main-color);
+    border-radius: 2rem;
+    padding: 3rem;
+    box-shadow: 0 0 10px var(--main-color);
+}
+.about-card h3{
+    font-size: 2.2rem;
+    color: var(--main-color);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.about-card ul{
+    list-style: none;
+}
+.about-card li{
+    font-size: 1.6rem;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+/* ===== Experience ===== */
+.experience{
+    background: var(--bg-color);
+    min-height: auto;
+}
+.timeline-content .org{
+    color: var(--main-color);
+    font-style: italic;
+    margin-bottom: 12px;
+}
+.timeline-content ul{
+    text-align: left;
+    padding-left: 2rem;
+}
+.timeline-content li{
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 6px;
+}
+
+/* ===== Kontak ===== */
+.contact-info{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.5rem 4rem;
+    font-size: 1.8rem;
+}
+.contact-info a,
+.contact-info span{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    color: var(--text-color);
+}
+.contact-info i{
+    color: var(--main-color);
+    font-size: 2.4rem;
+}
+.contact-info a:hover{
+    color: var(--main-color);
+}
+
+/* ===== Responsif: tablet & HP ===== */
+@media only screen and (max-width: 1200px){
     html{
         font-size: 55%;
     }
-    .services-container{
-        padding-bottom: 7rem;
-        grid-template-columns: repeat(2,1fr);
-        margin: 0 5rem;
+    .home{
+        gap: 6rem;
     }
 }
-@media only screen and (min-height: 926px) and (orientation: portrait){
-    header{
-        padding: 2rem 3%;
-    }
-    section{
-        padding: 10rem 3% 2rem;
-    }
-    .timeline-items::before{
-        left: 7px;
-    }
-    .timeline-item:nth-child(odd){
-        padding-right: 0;
-        text-align: left;
-    }
-    .timeline-item:last-child(odd),
-    .timeline-item:nth-child(even){
-        padding-left: 37px;
-    }
-    .timeline-dot{
-        left: 0;
-    }
-    .services{
-        padding-bottom: 7rem;
-    }
-    .testimonials .wrapper{
-        grid-template-columns: repeat(1,1fr);
-    }
-    .contact form{
-        flex-direction: column;
-    }
-    .footer{
-        padding: 2rem 3%;
-    }
-}
-@media only screen and (min-height: 926px) and (orientation: portrait)
-{
+@media only screen and (max-width: 1280px){
     #menu-icon{
         display: block;
+        cursor: pointer;
     }
     #navbar{
         position: absolute;
         top: 100%;
         right: 0;
-        width: 50%;
+        width: 60%;
+        max-width: 300px;
         padding: 1rem 3%;
-        background: rgba(0, 0, 0, 0.8);
+        background: rgba(0, 0, 0, 0.9);
         backdrop-filter: blur(20px);
         border-bottom-left-radius: 2rem;
         border-left: 2px solid var(--main-color);
         border-bottom: 2px solid var(--main-color);
         display: none;
-
     }
-
-    .navbar.active{
+    #navbar.active{
         display: block;
     }
-
     #navbar a{
         display: block;
         font-size: 2rem;
         margin: 3rem 0;
         color: white;
     }
+}
+@media only screen and (max-width: 991px){
+    .header{
+        padding: 2rem 4%;
+    }
+    section{
+        padding: 10rem 4% 4rem;
+    }
     .home{
         flex-direction: column-reverse;
-        margin: 5rem 4rem;
+        gap: 4rem;
+        padding-top: 12rem;
     }
-    .home-content h3{
-        font-size: 2.6rem;
+    .home-content{
+        align-items: center;
+        text-align: center;
     }
     .home-content h1{
-        font-size: 8rem;
-        margin-top: 3rem;
+        font-size: 6rem;
     }
     .home-content p{
         max-width: 600px;
-        margin: 0 auto;
     }
-    .home-image img{
-        width: 56vh;
+    .home-img img{
+        top: 0;
+        width: min(28rem, 60vw);
     }
-    .services h2{
-        margin-bottom: 3rem;
+    .btn-group{
+        justify-content: center;
+    }
+    .heading{
+        font-size: 6rem;
+        margin: 3rem 0;
+    }
+    .timeline-item:nth-child(odd){
+        padding-right: 0;
+        text-align: left;
+    }
+    .timeline-item:nth-child(even){
+        padding-left: 0;
     }
     .services-container{
-        grid-template-columns: repeat(1,1fr);
+        grid-template-columns: 1fr;
     }
+    .about-grid{
+        grid-template-columns: 1fr;
+    }
+    .services-box{
+        height: auto;
+    }
+    .services-box .services-info{
+        max-height: none;
+        padding: 3rem;
+    }
+    .testimonials .wrapper{
+        grid-template-columns: 1fr;
+    }
+    .testimonial-item{
+        min-height: auto;
+        margin: 0;
+        padding: 30px;
+    }
+    .contact form{
+        flex-direction: column;
+    }
+    .footer{
+        padding: 2rem 4% 10rem;
+    }
+}
+@media only screen and (max-width: 480px){
+    .logo{
+        font-size: 2rem;
+    }
+    .header-right{
+        gap: 1.2rem;
+    }
+    .lang-switch button{
+        padding: 0.4rem 0.8rem;
+        font-size: 1.2rem;
+    }
+    .ta-prefix{
+        display: block;
+    }
+    .home-content h1{
+        font-size: 4.8rem;
+    }
+    .home-content .text-animation{
+        font-size: 22px;
+        min-width: 0;
+    }
+    .heading{
+        font-size: 4.8rem;
+    }
+    .timeline-content{
+        padding: 20px 25px;
+        border-radius: 2.4rem;
+    }
+    .services-info h4{
+        font-size: 2.4rem;
+    }
+    .footer ul li{
+        padding: 0 8px;
+    }
+}
+/* ===== Asisten AI (Claude) ===== */
+.chat-toggle{
+    position: fixed;
+    right: 2.4rem;
+    bottom: 2.4rem;
+    width: 6rem;
+    height: 6rem;
+    border-radius: 50%;
+    background: var(--main-color);
+    color: var(--bg-color);
+    font-size: 3rem;
+    cursor: pointer;
+    box-shadow: 0 0 20px var(--main-color);
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.3s ease;
+}
+.chat-toggle:hover{ transform: scale(1.1); }
+.chat-box{
+    position: fixed;
+    right: 2.4rem;
+    bottom: 10rem;
+    width: min(38rem, calc(100vw - 3.2rem));
+    height: min(52rem, calc(100vh - 14rem));
+    background: var(--second-bg-color);
+    border: 2px solid var(--main-color);
+    border-radius: 1.6rem;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 20;
+}
+.chat-box[hidden]{ display: none; }
+.chat-header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.4rem 1.6rem;
+    background: var(--bg-color);
+    font-size: 1.7rem;
+    font-weight: 600;
+    color: var(--main-color);
+}
+.chat-header button{
+    background: none;
+    color: var(--text-color);
+    font-size: 2.4rem;
+    cursor: pointer;
+}
+.chat-messages{
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+.chat-msg{
+    max-width: 85%;
+    padding: 1rem 1.4rem;
+    border-radius: 1.2rem;
+    font-size: 1.5rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+.chat-msg.user{
+    align-self: flex-end;
+    background: var(--main-color);
+    color: var(--bg-color);
+}
+.chat-msg.assistant{
+    align-self: flex-start;
+    background: var(--bg-color);
+    color: var(--text-color);
+}
+.chat-msg.loading{ opacity: 0.6; font-style: italic; }
+.chat-msg.error{ color: #ff7b7b; }
+.chat-form{
+    display: flex;
+    gap: 0.8rem;
+    padding: 1.2rem;
+    background: var(--bg-color);
+}
+.chat-form input{
+    flex: 1;
+    padding: 1rem 1.2rem;
+    border-radius: 0.8rem;
+    background: var(--second-bg-color);
+    color: var(--text-color);
+    font-size: 1.5rem;
+}
+.chat-form button{
+    width: 4.4rem;
+    border-radius: 0.8rem;
+    background: var(--main-color);
+    color: var(--bg-color);
+    font-size: 2rem;
+    cursor: pointer;
 }
