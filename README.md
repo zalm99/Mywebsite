@@ -18,6 +18,14 @@ Website statis (HTML/CSS/JS) dengan widget chat "Tanya AI tentang Yusril" yang m
 2. Di Settings → Environment Variables tambahkan `ANTHROPIC_API_KEY`.
 3. Deploy. Vercel otomatis menyajikan file statis dan `api/chat.js` sebagai `/api/chat`.
 
+Website live: https://yusril-mahenra.vercel.app
+
+### Alur update
+- Perubahan dikerjakan di branch kerja, lalu digabung ke `main` lewat Pull Request.
+- Setiap merge ke `main` otomatis di-deploy Vercel ke Production.
+- `vercel.json` mematikan deploy Preview untuk branch kerja Claude (`claude/website-claude-integration-sbstig`). Tanpa ini, Vercel sudah membangun kode yang sama sebagai Preview sebelum merge, lalu melewati deploy Production untuk `main`.
+- Jika deploy Production tidak muncul setelah merge: Vercel → Deployments → ⋯ → Redeploy / Promote to Production.
+
 > Catatan: GitHub Pages hanya bisa file statis, jadi chat AI tidak akan jalan di sana — butuh hosting yang mendukung backend (Vercel, Netlify Functions, dll).
 
 ## Bahasa (ID / EN / DE)
