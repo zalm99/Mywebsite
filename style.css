@@ -1717,3 +1717,36 @@ section{
     }
     .pjb-text > p{ margin: 0 auto; }
 }
+
+/* ---------- Link hukum & catatan privasi ---------- */
+.legal-line{
+    margin-top: 1rem;
+    font-size: 1.35rem;
+}
+.legal-line a,
+.legal-links a{
+    color: var(--muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.legal-links{
+    text-align: center;
+    padding: 2.4rem 1rem 3rem;
+    font-size: 1.3rem;
+    color: var(--muted);
+}
+.legal-links a{ margin: 0 0.8rem; }
+.form-legal{
+    margin-top: 1rem;
+    font-size: 1.25rem;
+    color: var(--muted);
+}
+.form-legal a,
+.chat-legal a{ color: var(--primary); text-decoration: underline; }
+.chat-legal{
+    padding: 0.6rem 1.4rem 0;
+    font-size: 1.15rem;
+    line-height: 1.45;
+    color: var(--muted);
+    background: var(--surface-2);
+}

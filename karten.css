@@ -249,6 +249,8 @@ main{
 .einmal .tick{ width: 16mm; height: 16mm; }
 
 .hidden-section{ display: none !important; }
+.legal-links{ text-align: center; font-size: 13px; color: var(--muted); padding: 0 0 30px; }
+.legal-links a{ color: inherit; margin: 0 8px; }
 
 /* Layar kecil: skala lembar agar muat */
 @media screen and (max-width: 840px){
