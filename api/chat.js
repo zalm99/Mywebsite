@@ -70,6 +70,11 @@ export default async function handler(req, res) {
     return sendJson(res, 400, { error: "JSON tidak valid" });
   }
 
+  if (!process.env.ANTHROPIC_API_KEY) {
+    console.error("ANTHROPIC_API_KEY belum diatur di environment server.");
+    return sendJson(res, 500, { error: "Server belum dikonfigurasi (API key belum diatur)." });
+  }
+
   const messages = validateMessages(body.messages);
   if (!messages) return sendJson(res, 400, { error: "Format pesan tidak valid" });
 
