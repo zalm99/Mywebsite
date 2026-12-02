@@ -9,6 +9,7 @@ const PHASES = [
     ['auswertung', '5. Auswertung', ['Zielerreichung überprüfen', 'Erfahrungen reflektieren', 'Verbesserungsvorschläge sammeln']],
 ];
 const STATUS = ['open', 'doing', 'done'];
+const DEFAULT_TEAM = ['Charlie', 'Silvia', 'Yusril', 'Aya']; // bisa diubah di Übersicht
 
 let password = '';
 let data = { settings: {}, tasks: [], budget: [], ideas: [], notes: [], presentation: null };
@@ -136,7 +137,10 @@ const savedTab = store.get('sessionStorage', 'pj-tab');
 if (savedTab) document.querySelector(`.pj-tabs .team-tab[data-tab="${savedTab}"]`)?.click();
 
 // ===== Helfer =====
-function team() { return (data.settings.team || []).filter(Boolean); }
+function team() {
+    const saved = (data.settings.team || []).filter(Boolean);
+    return saved.length ? saved : DEFAULT_TEAM;
+}
 function me() { return $('me').value; }
 function fillSelect(select, options, placeholder) {
     const current = select.value;
@@ -197,7 +201,7 @@ function renderOverview() {
         form.place.value = s.place || '';
         form.budget.value = s.budget ?? '';
         form.goal.value = s.goal || '';
-        (s.team || []).forEach((n, i) => { if (form['team' + i]) form['team' + i].value = n || ''; });
+        [0, 1, 2, 3].forEach(i => { form['team' + i].value = ((s.team || []).some(Boolean) ? s.team[i] : DEFAULT_TEAM[i]) || ''; });
     }
 
     // Stand

@@ -13,6 +13,8 @@ import { cmd, pipeline, pairsToJsonList } from "./_store.js";
 import { readJsonBody, sendJson } from "./werkstatt.js";
 
 const NS = "pj:fs"; // namespace Frühlingsfest
+const DEFAULT_TEAM = ["Charlie", "Silvia", "Yusril", "Aya"];
+const teamOf = (s) => ((s.team || []).some(Boolean) ? s.team.filter(Boolean) : DEFAULT_TEAM);
 const COLLECTIONS = ["tasks", "budget", "ideas", "notes"];
 const MAX_ITEMS = 300;
 const MAX_ITEM_BYTES = 6000;
@@ -107,7 +109,7 @@ function projectDigest(d) {
     return `${label}: ${n} Teilschritte abgehakt`;
   });
   const lines = [
-    `Teammitglieder: ${(s.team || []).filter(Boolean).join(", ") || "[unbekannt]"}`,
+    `Teammitglieder: ${teamOf(s).join(", ")}`,
     `Fest-Datum: ${s.festDate || "[offen]"} · Ort: ${s.place || "[offen]"} · Budget: ${s.budget ?? "[offen]"} €`,
     `Projektziel: ${s.goal || "[noch nicht formuliert]"}`,
     `Projektphasen: ${phases.join("; ")}`,
@@ -142,7 +144,7 @@ Regeln:
 }
 
 function summarySystem(settings) {
-  const team = (settings.team || []).filter(Boolean).join(", ") || "unbekannt";
+  const team = teamOf(settings).join(", ");
   return `Du bist die Projektassistenz eines Teams von vier Auszubildenden der Heilerziehungspflege (IWK, Fachschule). Das Team plant ein Frühlingsfest gemeinsam mit fünf Klient:innen einer Einrichtung. Teammitglieder: ${team}. Fest-Datum: ${settings.festDate || "noch offen"}.
 Fasse Besprechungsnotizen oder einen kopierten WhatsApp-Chat sachlich auf Deutsch zusammen:
 - summary: 2–4 Sätze, was besprochen wurde.
