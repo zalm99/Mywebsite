@@ -46,5 +46,10 @@ Halaman pribadi di `/studio` untuk membuat konten Instagram dengan tim AI:
 - Dilindungi password: tambahkan `STUDIO_PASSWORD` di Vercel → Environment Variables (Production), lalu Redeploy.
 - Isian (misalnya jadwal perjalanan) hanya disimpan di browser pemakai, tidak di repo atau server.
 
+## Bildkarten (`/karten`)
+Halaman cetak kartu untuk Praxis: Bildkarten-Checkliste (4 bagian), Ampelkarten, dan Auftragskarte A5.
+- Teks bisa diedit langsung; foto dipilih dari perangkat, dikecilkan, dan disimpan **hanya di browser itu** (localStorage), tidak di-upload.
+- Tidak ada data klien di kode. Gunakan foto klien hanya dengan persetujuan dan izin Einrichtung; tekan Reset setelah mencetak.
+
 ## Mengubah kepribadian/isi asisten
 Edit `SYSTEM_PROMPT` di `api/chat.js` — tambahkan info proyek, pengalaman, dll.

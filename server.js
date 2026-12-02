@@ -30,7 +30,7 @@ http
     if (url.pathname === "/api/studio") return studioHandler(req, res);
 
     let rel = url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname).slice(1);
-    if (rel === "studio") rel = "studio.html"; // meniru cleanUrls di Vercel
+    if (rel === "studio" || rel === "karten") rel = rel + ".html"; // meniru cleanUrls di Vercel
     const file = path.join(root, rel);
     if (!file.startsWith(root) || rel.startsWith("api/") || rel.startsWith(".")) {
       res.statusCode = 403;
