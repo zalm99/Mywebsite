@@ -3,8 +3,17 @@
 // Tanpa konfigurasi Redis (misalnya saat development lokal), data disimpan
 // sementara di memori dan hilang saat server dimatikan.
 
-const URL_ = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-const TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+// Cari variabel koneksi Upstash, termasuk yang diberi awalan oleh Vercel
+// (misalnya STORAGE_KV_REST_API_URL). Token read-only tidak dipakai.
+function findEnv(suffixes) {
+  for (const suffix of suffixes) if (process.env[suffix]) return process.env[suffix];
+  const key = Object.keys(process.env).find(
+    (k) => suffixes.some((s) => k.endsWith("_" + s)) && !k.includes("READ_ONLY") && process.env[k]
+  );
+  return key ? process.env[key] : undefined;
+}
+const URL_ = findEnv(["UPSTASH_REDIS_REST_URL", "KV_REST_API_URL"]);
+const TOKEN = findEnv(["UPSTASH_REDIS_REST_TOKEN", "KV_REST_API_TOKEN"]);
 
 export const usingMemory = !(URL_ && TOKEN);
 
