@@ -1,34 +1,34 @@
-let menuIcon = document.querySelector('#menu-icon');
-let navbar = document.querySelector('.navbar');
-let sections = document.querySelectorAll('section');
-let navLinks = document.querySelectorAll('header nav a');
+const menuIcon = document.querySelector('#menu-icon');
+const navbar = document.querySelector('#navbar');
+const sections = document.querySelectorAll('section');
+const navLinks = document.querySelectorAll('#navbar a');
 
-window.onscroll = () => {
+// Tandai menu yang sesuai dengan bagian yang sedang dilihat
+function updateActiveLink() {
+    const top = window.scrollY;
     sections.forEach(sec => {
-        let top = window.scrollY;
-        let offset = sec.offsetTop - 150;
-        let height = sec.offsetHeight;
-        let id = sec.getAttribute('id');
-
-        if(top >= offset && top < offset + height){
-            navLinks.forEach(links => {
-                links.classList.remove('active');
-                document.querySelector('header nav a [href*=' + id + ' ]').classList.add
-                ('active')
-            })
-        
+        const offset = sec.offsetTop - 150;
+        const height = sec.offsetHeight;
+        const id = sec.getAttribute('id');
+        if (top >= offset && top < offset + height) {
+            navLinks.forEach(link => link.classList.remove('active'));
+            const current = document.querySelector('#navbar a[href="#' + id + '"]');
+            if (current) current.classList.add('active');
         }
-    })
+    });
 }
-function myFunction() {
-    navbar = document.getElementById("navbar")
-    if (navbar.style.display != "block") {
-        document.getElementById("navbar").style.display = "block";
-    }
-    else {
-        document.getElementById("navbar").style.display = "none";
+window.addEventListener('scroll', updateActiveLink);
+updateActiveLink();
 
-    }}
+// Menu HP: buka/tutup, dan tutup otomatis setelah link diklik
+function setMenu(open) {
+    navbar.classList.toggle('active', open);
+    menuIcon.classList.toggle('bx-menu', !open);
+    menuIcon.classList.toggle('bx-x', open);
+    menuIcon.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+}
+menuIcon.addEventListener('click', () => setMenu(!navbar.classList.contains('active')));
+navLinks.forEach(link => link.addEventListener('click', () => setMenu(false)));
 
 // ===== Asisten AI (Claude) =====
 const chatToggle = document.getElementById('chat-toggle');
