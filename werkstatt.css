@@ -495,3 +495,4 @@
     .project-grid,
     .board{ grid-template-columns: 1fr; }
 }
+.ws-form .small a{ color: var(--primary); text-decoration: underline; }
