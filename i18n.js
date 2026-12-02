@@ -56,6 +56,81 @@ const TRANSLATIONS = {
     "de": "Anfragen",
     "id": "Rekrut"
   },
+  "btn.askai": {
+    "en": "Ask my AI",
+    "de": "Meine KI fragen",
+    "id": "Tanya AI saya"
+  },
+  "home.roles": {
+    "en": "Tourism Graduate|Education Consultant|Hospitality Professional|Care Professional|Global Communicator",
+    "de": "Tourismus-Absolvent|Bildungsberater|Hospitality-Profi|Betreuungsprofi|Kommunikationstalent",
+    "id": "Lulusan Pariwisata|Konsultan Pendidikan|Ahli Hospitality|Pendamping Disabilitas|Komunikator Global"
+  },
+  "stats.lang": {
+    "en": "Languages",
+    "de": "Sprachen",
+    "id": "Bahasa"
+  },
+  "stats.exp": {
+    "en": "Work experiences",
+    "de": "Berufsstationen",
+    "id": "Pengalaman kerja"
+  },
+  "stats.countries": {
+    "en": "Countries lived &amp; worked",
+    "de": "Länder gelebt &amp; gearbeitet",
+    "id": "Negara tempat tinggal &amp; kerja"
+  },
+  "theme.toggle": {
+    "en": "Toggle dark mode",
+    "de": "Dunkelmodus umschalten",
+    "id": "Ganti mode gelap"
+  },
+  "totop": {
+    "en": "Back to top",
+    "de": "Nach oben",
+    "id": "Kembali ke atas"
+  },
+  "contact.copy": {
+    "en": "Copy email",
+    "de": "E-Mail kopieren",
+    "id": "Salin email"
+  },
+  "toast.copied": {
+    "en": "Email copied!",
+    "de": "E-Mail kopiert!",
+    "id": "Email disalin!"
+  },
+  "form.sending": {
+    "en": "Sending...",
+    "de": "Wird gesendet...",
+    "id": "Mengirim..."
+  },
+  "form.success": {
+    "en": "Thank you! Your message has been sent.",
+    "de": "Vielen Dank! Ihre Nachricht wurde gesendet.",
+    "id": "Terima kasih! Pesanmu sudah terkirim."
+  },
+  "form.error": {
+    "en": "Sorry, the message could not be sent. Please try WhatsApp or email.",
+    "de": "Leider konnte die Nachricht nicht gesendet werden. Bitte nutzen Sie WhatsApp oder E-Mail.",
+    "id": "Maaf, pesan gagal terkirim. Silakan coba lewat WhatsApp atau email."
+  },
+  "chat.s1": {
+    "en": "What is Yusril doing now?",
+    "de": "Was macht Yusril aktuell?",
+    "id": "Apa kesibukan Yusril sekarang?"
+  },
+  "chat.s2": {
+    "en": "Which languages does Yusril speak?",
+    "de": "Welche Sprachen spricht Yusril?",
+    "id": "Bahasa apa saja yang dikuasai Yusril?"
+  },
+  "chat.s3": {
+    "en": "How can I contact Yusril?",
+    "de": "Wie kann ich Yusril kontaktieren?",
+    "id": "Bagaimana cara menghubungi Yusril?"
+  },
   "about.title": {
     "en": "About <span>Me</span>",
     "de": "Über <span>mich</span>",
