@@ -28,11 +28,16 @@ Website live: https://yusril-mahenra.vercel.app
 
 > Catatan: GitHub Pages hanya bisa file statis, jadi chat AI tidak akan jalan di sana — butuh hosting yang mendukung backend (Vercel, Netlify Functions, dll).
 
+## Tampilan
+- Warna diatur lewat variabel CSS di awal `style.css` (`--primary` teal, `--accent` oranye). Mode gelap memakai variabel yang sama di blok `[data-theme="dark"]`.
+- Tombol 🌙/☀️ di header mengganti mode terang/gelap; pilihan disimpan di browser, kunjungan pertama mengikuti pengaturan perangkat.
+- Animasi muncul saat scroll, penghitung angka, dan animasi mengetik ada di `script.js`; semuanya otomatis dimatikan bila perangkat meminta "kurangi gerakan".
+
 ## Bahasa (ID / EN / DE)
 Tombol ID / EN / DE di header mengganti bahasa. Pilihan pengunjung disimpan di browser; kunjungan pertama mengikuti bahasa browser (default Inggris).
 - Teks terjemahan ada di `i18n.js` (`TRANSLATIONS`). Teks Inggris juga tertulis di `index.html` sebagai cadangan.
 - Elemen yang diterjemahkan ditandai `data-i18n="kunci"` (isi), `data-i18n-placeholder`, `data-i18n-value`, atau `data-i18n-aria`.
-- Kata-kata animasi "I'm a ..." per bahasa ada di `style.css` (`@keyframes words-en/-de/-id`).
+- Kata-kata animasi "I'm a ..." per bahasa ada di kunci `home.roles` di `i18n.js` (dipisah dengan `|`).
 
 ## Mengubah kepribadian/isi asisten
 Edit `SYSTEM_PROMPT` di `api/chat.js` — tambahkan info proyek, pengalaman, dll.
