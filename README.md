@@ -71,7 +71,7 @@ Halaman cetak kartu untuk Praxis: Bildkarten-Checkliste (4 bagian), Ampelkarten,
 - Tidak ada data klien di kode. Gunakan foto klien hanya dengan persetujuan dan izin Einrichtung; tekan Reset setelah mencetak.
 
 ## Impressum & Datenschutz
-- `/impressum` dan `/datenschutz` (Deutsch). Alamat di Impressum ditandai `[…]` dan **wajib diisi** sebelum tayang (atau pakai alamat c/o).
+- `/datenschutz` (Deutsch) sudah tayang. **Impressum ditunda** sampai alamat siap; draf lengkapnya ada di riwayat git (commit 354497b, `impressum.html`) dan bisa dipasang kembali dengan menambahkan alamat.
 - Datenschutzerklärung menjelaskan pemrosesan yang benar-benar terjadi: hosting Vercel, localStorage, Web3Forms, Claude (Anthropic), Werkstatt/Projektraum (Redis), Bildkarten (hanya lokal). **Perbarui bila ada fitur atau layanan baru.**
 - Font Poppins (`/fonts`) dan ikon Boxicons (`/vendor/boxicons`) disajikan dari server sendiri: website tidak memuat apa pun dari Google Fonts/CDN.
 - Link Impressum/Datenschutz ada di footer semua halaman; catatan privasi di form kontak, chat, dan form Werkstatt.

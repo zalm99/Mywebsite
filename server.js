@@ -39,7 +39,7 @@ http
     if (url.pathname === "/api/projekt") return projektHandler(req, res);
 
     let rel = url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname).slice(1);
-    if (["studio", "karten", "werkstatt", "projekt", "impressum", "datenschutz"].includes(rel)) rel = rel + ".html"; // meniru cleanUrls di Vercel
+    if (["studio", "karten", "werkstatt", "projekt", "datenschutz"].includes(rel)) rel = rel + ".html"; // meniru cleanUrls di Vercel
     const file = path.join(root, rel);
     if (!file.startsWith(root) || rel.startsWith("api/") || rel.startsWith(".")) {
       res.statusCode = 403;
