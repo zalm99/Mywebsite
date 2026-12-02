@@ -256,3 +256,24 @@ chatForm.addEventListener('submit', e => {
 chatChips.querySelectorAll('.chip').forEach(chip => {
     chip.addEventListener('click', () => sendChat(chip.textContent.trim()));
 });
+
+// ===== Foto hero bergantian =====
+(function () {
+    const photos = document.querySelectorAll('#hero-photos .hero-photo');
+    const place = document.getElementById('photo-place');
+    if (photos.length < 2) return;
+    let index = 0;
+    function show(next) {
+        photos[index].classList.remove('active');
+        index = next;
+        photos[index].classList.add('active');
+        place.style.opacity = '0';
+        setTimeout(() => { place.textContent = '📍 ' + photos[index].dataset.place; place.style.opacity = '1'; }, 300);
+    }
+    let timer = null;
+    function start() { if (!timer) timer = setInterval(() => { if (!document.hidden) show((index + 1) % photos.length); }, 5000); }
+    function stop() { clearInterval(timer); timer = null; }
+    // Pengguna yang ingin sedikit gerakan tetap bisa mengganti foto dengan mengetuknya
+    if (!reduceMotion) start();
+    document.getElementById('hero-photos').addEventListener('click', () => { stop(); show((index + 1) % photos.length); if (!reduceMotion) start(); });
+})();
