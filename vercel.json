@@ -4,5 +4,6 @@
     "deploymentEnabled": {
       "claude/website-claude-integration-sbstig": false
     }
-  }
+  },
+  "cleanUrls": true
 }

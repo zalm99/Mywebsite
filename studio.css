@@ -1,0 +1,220 @@
+/* Studio (kantor AI pribadi). Memakai token warna dari style.css */
+.studio{
+    min-height: 100vh;
+}
+.studio-main{
+    max-width: 96rem;
+    margin: 0 auto;
+    padding: 11rem 5% 6rem;
+}
+.studio-main[hidden]{
+    display: none;
+}
+.muted{
+    color: var(--muted);
+}
+.btn-sm{
+    padding: 0.7rem 1.6rem;
+    font-size: 1.4rem;
+}
+.studio-card{
+    padding: 3rem;
+    margin-bottom: 2.4rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
+.studio-card[hidden]{
+    display: none;
+}
+.studio-card h2{
+    font-size: 2.2rem;
+    line-height: 1.35;
+    margin-bottom: 0.6rem;
+}
+.studio-card h3{
+    font-size: 1.6rem;
+    margin-bottom: 0.4rem;
+}
+.studio-card textarea,
+.studio-card input[type="password"]{
+    width: 100%;
+    margin-top: 1.6rem;
+    padding: 1.4rem 1.6rem;
+    border-radius: 1.2rem;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    font-size: 1.55rem;
+    resize: vertical;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.studio-card textarea:focus,
+.studio-card input[type="password"]:focus{
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px var(--primary-soft);
+}
+
+/* Login */
+.login-card{
+    max-width: 44rem;
+    margin: 6rem auto 0;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.login-card .skill-icon{
+    margin-bottom: 1.2rem;
+}
+.login-card h1{
+    font-size: 2.6rem;
+}
+.login-card .btn{
+    margin-top: 1.6rem;
+    width: 100%;
+}
+.form-status.error{
+    color: var(--accent);
+}
+
+/* Dashboard */
+.studio-intro{
+    padding: 0;
+    margin-bottom: 2.4rem;
+}
+.studio-intro h1{
+    font-size: clamp(2.6rem, 4vw, 3.4rem);
+    line-height: 1.25;
+    margin-bottom: 0.6rem;
+}
+.studio-intro a{
+    color: var(--primary);
+    font-weight: 600;
+}
+.team-tabs{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+.team-tab{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 1.4rem 0.6rem;
+    border-radius: 1.6rem;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+.team-tab i{
+    font-size: 2.6rem;
+}
+.team-tab:hover{
+    transform: translateY(-2px);
+    color: var(--text);
+}
+.team-tab.active{
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+}
+.studio-actions{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1.6rem;
+}
+.studio-actions .btn[disabled]{
+    opacity: 0.6;
+    cursor: wait;
+}
+.studio-output{
+    position: relative;
+    margin-top: 2rem;
+    padding: 2.4rem 2.4rem 2rem;
+    border-radius: 1.4rem;
+    background: var(--surface-2);
+    border: 1px dashed var(--primary);
+    font-size: 1.5rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.studio-output[hidden]{
+    display: none;
+}
+.studio-output.loading{
+    color: var(--muted);
+    font-style: italic;
+}
+.studio-output.error{
+    color: var(--accent);
+    border-color: var(--accent);
+}
+.output-copy{
+    float: right;
+    margin: -1rem -1rem 1rem 1.6rem;
+}
+.tips{
+    margin-top: 1.4rem;
+    padding-left: 2.2rem;
+    color: var(--muted);
+}
+.tips li{
+    margin-bottom: 0.6rem;
+}
+
+/* Panduan gaya */
+.guide-grid{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+    margin-top: 1.6rem;
+}
+.guide-grid p{
+    font-size: 1.45rem;
+}
+.swatch{
+    display: inline-block;
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 50%;
+    vertical-align: -0.1em;
+}
+.series-title{
+    margin-top: 2.4rem;
+}
+.series{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 0.8rem;
+}
+.series span{
+    padding: 0.5rem 1.2rem;
+    border-radius: 99rem;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 1.35rem;
+    font-weight: 500;
+}
+
+@media (max-width: 640px){
+    .studio-card{
+        padding: 2.2rem;
+    }
+    .team-tab span{
+        font-size: 1.2rem;
+    }
+    .guide-grid{
+        grid-template-columns: 1fr;
+    }
+}
