@@ -50,6 +50,18 @@ function validateMessages(messages) {
   return clean;
 }
 
+// Ringkasan bentuk API key untuk diagnosis, TANPA membocorkan isinya.
+function describeKey(key = "") {
+  return JSON.stringify({
+    panjang: key.length,
+    diawali_sk_ant: key.startsWith("sk-ant-"),
+    awalan: key.slice(0, 10),
+    ada_spasi_atau_enter: /\s/.test(key),
+    ada_tanda_kutip: /["']/.test(key),
+    ada_titik_titik: key.includes("..") || key.includes("…"),
+  });
+}
+
 async function readJsonBody(req) {
   if (req.body && typeof req.body === "object") return req.body; // Vercel sudah mem-parse
   const chunks = [];
@@ -116,6 +128,7 @@ export default async function handler(req, res) {
     if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) {
       // Catat alasan dari Claude (tanpa isi key) supaya terlihat di Vercel → Logs
       console.error("API key Claude ditolak:", err.status, err.message);
+      console.error("Cek bentuk key (bukan isinya):", describeKey(process.env.ANTHROPIC_API_KEY));
       return sendJson(res, 500, { error: "Server belum dikonfigurasi." });
     }
     if (err instanceof Anthropic.APIError) {
