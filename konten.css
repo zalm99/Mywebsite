@@ -1,0 +1,238 @@
+/* Kantor Konten. Melanjutkan studio.css */
+.konten-tabs{
+    grid-template-columns: repeat(7, 1fr);
+}
+.small{ font-size: 1.35rem; }
+
+.kpi-row{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+.kpi{
+    padding: 1.4rem 1.6rem;
+    border-radius: 1.4rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+}
+.kpi b{
+    display: block;
+    font-size: 2.4rem;
+    line-height: 1.2;
+    color: var(--primary);
+}
+.kpi span{
+    font-size: 1.3rem;
+    color: var(--muted);
+}
+
+.studio-card input[type="text"],
+.studio-card input[type="number"],
+.studio-card select{
+    width: 100%;
+    margin-top: 0.6rem;
+    padding: 1.1rem 1.4rem;
+    border-radius: 1.2rem;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    font-size: 1.5rem;
+}
+.settings-grid{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.6rem;
+    margin-top: 1.6rem;
+}
+.settings-grid label{
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+.settings-grid label[hidden]{ display: none; }
+.settings-grid textarea{ margin-top: 0.6rem; }
+.settings-grid .wide{ grid-column: 1 / -1; }
+.settings-grid .check{
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.settings-grid .check input{ width: 2rem; height: 2rem; accent-color: var(--primary); }
+.settings-grid .studio-actions{ margin-top: 0; }
+
+.note-warn{
+    margin-top: 1.4rem;
+    padding: 1.2rem 1.6rem;
+    border-radius: 1.2rem;
+    background: var(--accent-soft);
+    font-size: 1.4rem;
+    line-height: 1.6;
+}
+
+/* Ide */
+.idea-list{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.2rem;
+    margin-top: 2rem;
+}
+.idea{
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.6rem;
+    border-radius: 1.4rem;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+}
+.idea h4{ font-size: 1.6rem; line-height: 1.4; }
+.idea .hook{
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 1.45rem;
+}
+.idea p{ font-size: 1.4rem; color: var(--muted); }
+.idea .mod-actions{ margin-top: auto; padding-top: 0.6rem; }
+.tag{
+    display: inline-block;
+    padding: 0.2rem 0.9rem;
+    margin-right: 0.4rem;
+    border-radius: 99px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+.tag.st-siap{ background: var(--accent-soft); color: var(--accent); }
+.tag.st-posted{ background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+
+/* Paket konten */
+.filter-row{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 2.4rem;
+}
+.chip{
+    padding: 0.6rem 1.4rem;
+    border-radius: 99px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font: inherit;
+    font-size: 1.35rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.chip.active{
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+}
+.pkg-list{
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    margin-top: 1.6rem;
+}
+.pkg{
+    border-radius: 1.4rem;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    overflow: hidden;
+}
+.pkg summary{
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1.6rem 1.8rem;
+    cursor: pointer;
+    list-style: none;
+}
+.pkg summary::-webkit-details-marker{ display: none; }
+.pkg summary h4{ font-size: 1.65rem; line-height: 1.4; }
+.pkg summary .hook{ color: var(--accent); font-weight: 700; font-size: 1.45rem; }
+.pkg-body{
+    padding: 0 1.8rem 1.8rem;
+    font-size: 1.45rem;
+    line-height: 1.65;
+}
+.pkg-body h5{
+    margin: 1.6rem 0 0.4rem;
+    font-size: 1.35rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+}
+.pkg-body p{ white-space: pre-wrap; overflow-wrap: anywhere; }
+.scene{
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-top: 1px dashed var(--border);
+}
+.scene:first-of-type{ border-top: 0; }
+.scene .time{ font-weight: 700; color: var(--primary); font-size: 1.35rem; }
+.scene .onscreen{ font-weight: 700; }
+.scene .visual, .scene .voice{ color: var(--muted); font-size: 1.35rem; }
+.copy-row{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 1.6rem;
+}
+.check-box{
+    padding: 1rem 1.4rem;
+    border-radius: 1rem;
+    background: var(--accent-soft);
+}
+
+/* Performa */
+.stats-table-wrap{
+    overflow-x: auto;
+    margin-top: 1.6rem;
+}
+.stats-table{
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1.4rem;
+}
+.stats-table th{
+    text-align: left;
+    font-size: 1.25rem;
+    color: var(--muted);
+    padding: 0.6rem;
+    border-bottom: 1px solid var(--border);
+}
+.stats-table td{
+    padding: 0.6rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+.stats-table td:first-child{
+    min-width: 16rem;
+    font-weight: 600;
+}
+.stats-table input{
+    width: 6.6rem !important;
+    margin: 0 !important;
+    padding: 0.7rem 0.8rem !important;
+    font-size: 1.4rem !important;
+}
+
+@media (max-width: 900px){
+    .konten-tabs{ grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 640px){
+    .header-right .back-link{ display: none; }
+    .konten-tabs{ grid-template-columns: repeat(4, 1fr); gap: 0.6rem; }
+    .konten-tabs .team-tab{ font-size: 1.2rem; padding: 1rem 0.2rem; }
+    .konten-tabs .team-tab i{ font-size: 2.2rem; }
+    .kpi-row{ grid-template-columns: repeat(2, 1fr); }
+    .idea-list{ grid-template-columns: 1fr; }
+    .settings-grid{ grid-template-columns: 1fr; }
+    .scene{ grid-template-columns: 1fr; gap: 0.2rem; }
+    .pkg-body, .pkg summary{ padding-left: 1.4rem; padding-right: 1.4rem; }
+}

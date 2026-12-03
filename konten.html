@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="robots" content="noindex, nofollow">
+        <title>Kantor Konten</title>
+        <link rel="stylesheet" href="/fonts/poppins.css">
+        <link rel="stylesheet" href="/vendor/boxicons/css/boxicons.min.css">
+        <link rel="stylesheet" href="style.css">
+        <link rel="stylesheet" href="studio.css">
+        <link rel="stylesheet" href="konten.css">
+        <script>
+            document.documentElement.classList.add('js');
+            try { var savedTheme = localStorage.getItem('theme'); if (savedTheme) document.documentElement.dataset.theme = savedTheme; } catch (e) {}
+        </script>
+    </head>
+    <body class="studio">
+        <header class="header scrolled">
+            <a href="/studio" class="logo">Kantor <span>Konten</span></a>
+            <div class="header-right">
+                <a href="/studio" class="btn btn-ghost btn-sm back-link"><i class='bx bx-left-arrow-alt'></i> Studio</a>
+                <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Ganti mode gelap"><i class='bx bx-moon'></i></button>
+                <button type="button" class="btn btn-outline btn-sm" id="logout" hidden>Keluar</button>
+            </div>
+        </header>
+
+        <!-- Login -->
+        <main class="studio-main" id="login-view">
+            <form class="studio-card login-card" id="login-form">
+                <span class="skill-icon"><i class='bx bx-lock-alt'></i></span>
+                <h1>Kantor Konten</h1>
+                <p class="muted">Tim AI untuk akun Instagram baru. Masukkan password Studio.</p>
+                <input type="password" id="password" placeholder="Password" autocomplete="current-password" required>
+                <button type="submit" class="btn">Masuk</button>
+                <p class="form-status" id="login-status" role="status" aria-live="polite"></p>
+            </form>
+        </main>
+
+        <!-- Dashboard -->
+        <main class="studio-main" id="dashboard" hidden>
+            <section class="studio-intro">
+                <h1>Kantor Konten 🚀</h1>
+                <p class="muted" id="intro-line">Akun baru · audiens Indonesia · tujuan: tumbuh lalu menghasilkan uang.</p>
+            </section>
+
+            <div class="kpi-row" id="kpis"></div>
+
+            <div class="team-tabs konten-tabs" role="tablist">
+                <button type="button" role="tab" class="team-tab active" data-role="today" aria-selected="true"><i class='bx bx-sun'></i><span>Hari ini</span></button>
+                <button type="button" role="tab" class="team-tab" data-role="ideas" aria-selected="false"><i class='bx bx-bulb'></i><span>Ide</span></button>
+                <button type="button" role="tab" class="team-tab" data-role="queue" aria-selected="false"><i class='bx bx-movie-play'></i><span>Produksi</span><b class="badge" id="queue-badge" hidden></b></button>
+                <button type="button" role="tab" class="team-tab" data-role="stats" aria-selected="false"><i class='bx bx-line-chart'></i><span>Performa</span></button>
+                <button type="button" role="tab" class="team-tab" data-role="money" aria-selected="false"><i class='bx bx-wallet'></i><span>Uang</span></button>
+                <button type="button" role="tab" class="team-tab" data-role="community" aria-selected="false"><i class='bx bx-message-rounded-dots'></i><span>Komunitas</span></button>
+                <button type="button" role="tab" class="team-tab" data-role="settings" aria-selected="false"><i class='bx bx-cog'></i><span>Akun</span></button>
+            </div>
+
+            <!-- Hari ini -->
+            <section class="studio-card role-panel" data-panel="today">
+                <h2>🧠 Brief Manajer</h2>
+                <p class="muted">Tim bekerja sendiri sekali sehari (sekitar pukul 10.00 WIB): Manajer menulis brief dan Produser menyiapkan sampai 2 konten baru. Kalau antrean sudah 6 konten, tim istirahat. Tidak mau menunggu? Tekan tombol di bawah.</p>
+                <div class="studio-output" id="brief-box" hidden></div>
+                <div class="studio-actions">
+                    <button type="button" class="btn" id="run-team"><i class='bx bx-play'></i> Jalankan tim sekarang</button>
+                </div>
+                <h3 class="mod-title">Siap diposting hari ini</h3>
+                <div class="pkg-list" id="today-list"></div>
+            </section>
+
+            <!-- Ide -->
+            <section class="studio-card role-panel" data-panel="ideas" hidden>
+                <h2>💡 Periset Ide</h2>
+                <p class="muted">Dapatkan 10 ide sekaligus. AI tidak bisa melihat tren hari ini, jadi tulis tren, audio, atau topik yang sedang ramai di Explore/Reels kalau ada.</p>
+                <textarea id="ideas-topic" rows="3" placeholder="Opsional. Contoh: lagi ramai bahas 'quarter life crisis' dan audio galau; buat ide yang nyambung."></textarea>
+                <div class="studio-actions">
+                    <button type="button" class="btn" id="make-ideas"><i class='bx bx-bulb'></i> Cari 10 ide</button>
+                </div>
+                <div class="studio-output" id="ideas-status" hidden></div>
+                <div class="idea-list" id="idea-list"></div>
+            </section>
+
+            <!-- Produksi -->
+            <section class="studio-card role-panel" data-panel="queue" hidden>
+                <h2>🎬 Produser: paket konten</h2>
+                <p class="muted">Setiap paket berisi hook, adegan per detik, teks layar, narasi, audio, caption, hashtag, dan langkah edit CapCut. Punya ide sendiri? Tulis di sini.</p>
+                <textarea id="produce-topic" rows="3" placeholder="Contoh: 5 tanda kamu sebenarnya introvert, bukan pemalu"></textarea>
+                <div class="studio-actions">
+                    <button type="button" class="btn" id="produce-own"><i class='bx bx-movie-play'></i> Buat paket</button>
+                </div>
+                <div class="studio-output" id="produce-status" hidden></div>
+                <div class="filter-row" role="group" aria-label="Filter status">
+                    <button type="button" class="chip active" data-filter="open">Belum diposting</button>
+                    <button type="button" class="chip" data-filter="posted">Sudah diposting</button>
+                    <button type="button" class="chip" data-filter="all">Semua</button>
+                </div>
+                <div class="pkg-list" id="queue-list"></div>
+            </section>
+
+            <!-- Performa -->
+            <section class="studio-card role-panel" data-panel="stats" hidden>
+                <h2>📈 Analis: performa</h2>
+                <p class="muted">Isi angka dari Instagram (ketuk postingan → <em>Lihat insight</em>) 2–3 hari setelah posting. Yang paling penting: <strong>kiriman</strong> (shares), simpan, dan follow dari video itu.</p>
+                <div class="stats-table-wrap">
+                    <table class="stats-table" id="stats-table">
+                        <thead><tr><th>Konten</th><th>Views</th><th>Likes</th><th>Komen</th><th>Kirim</th><th>Simpan</th><th>Follow</th><th></th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <p class="muted small" id="stats-empty">Belum ada konten yang ditandai "Sudah diposting".</p>
+                <textarea id="analyze-note" rows="2" placeholder="Opsional: catatan, misalnya 'video carousel kemarin sepi'"></textarea>
+                <div class="studio-actions">
+                    <button type="button" class="btn" id="run-analyze"><i class='bx bx-line-chart'></i> Minta evaluasi Analis</button>
+                </div>
+                <div class="studio-output" id="analysis-box" hidden></div>
+            </section>
+
+            <!-- Uang -->
+            <section class="studio-card role-panel" data-panel="money" hidden>
+                <h2>💰 Manajer Monetisasi</h2>
+                <p class="muted">Rencana penghasilan sesuai jumlah follower: affiliate, endorse + rate card, template DM ke brand, dan produk digital.</p>
+                <p class="note-warn">⚠️ Kamu tinggal di Jerman dengan izin tinggal Ausbildung. Sebelum menerima uang dari Instagram, tanyakan ke Ausländerbehörde apakah kegiatan sampingan/wiraswasta boleh, dan cek kewajiban pajak (Finanzamt).</p>
+                <textarea id="money-note" rows="2" placeholder="Opsional: pertanyaan, misalnya 'brand skincare DM aku, harus pasang harga berapa?'"></textarea>
+                <div class="studio-actions">
+                    <button type="button" class="btn" id="run-money"><i class='bx bx-wallet'></i> Buat rencana uang</button>
+                </div>
+                <div class="studio-output" id="money-box" hidden></div>
+            </section>
+
+            <!-- Komunitas -->
+            <section class="studio-card role-panel" data-panel="community" hidden>
+                <h2>💬 Admin Komunitas</h2>
+                <p class="muted">Tempel komentar atau DM. Kamu dapat 3 pilihan balasan dan, kalau cocok, ide video balasan. Tidak disimpan.</p>
+                <textarea id="reply-input" rows="4" placeholder="Contoh: kak ini aku banget 😭 tapi gimana cara berhenti overthinking sebelum tidur?"></textarea>
+                <div class="studio-actions">
+                    <button type="button" class="btn" id="run-reply"><i class='bx bx-message-rounded-dots'></i> Buat balasan</button>
+                </div>
+                <div class="studio-output" id="reply-box" hidden></div>
+            </section>
+
+            <!-- Pengaturan -->
+            <section class="studio-card role-panel" data-panel="settings" hidden>
+                <h2>⚙️ Akun & strategi</h2>
+                <form id="settings-form" class="settings-grid">
+                    <label>Nama akun Instagram
+                        <input type="text" name="accountName" maxlength="60" placeholder="@namaakun (belum ada? boleh kosong)">
+                    </label>
+                    <label>Follower sekarang
+                        <input type="number" name="followers" min="0" inputmode="numeric">
+                    </label>
+                    <label class="wide">Niche / tema
+                        <select name="niche" id="niche-select"></select>
+                    </label>
+                    <label class="wide" id="custom-niche-wrap" hidden>Tema sendiri
+                        <textarea name="customNiche" rows="3" maxlength="600" placeholder="Jelaskan tema, audiens, dan pilar kontenmu"></textarea>
+                    </label>
+                    <p class="wide muted small" id="niche-pillars"></p>
+                    <label>Gaya produksi
+                        <select name="style">
+                            <option value="faceless-teks">Tanpa wajah, teks + musik</option>
+                            <option value="faceless-suara">Tanpa wajah, dengan narasi suara</option>
+                            <option value="wajah">Tampil di kamera</option>
+                        </select>
+                    </label>
+                    <label>Posting per minggu
+                        <input type="number" name="postsPerWeek" min="1" max="14" inputmode="numeric">
+                    </label>
+                    <label class="wide">Catatan untuk tim
+                        <textarea name="notes" rows="3" maxlength="800" placeholder="Contoh: aku hanya bisa edit malam hari, suka gaya estetik warna pastel"></textarea>
+                    </label>
+                    <label class="wide check"><input type="checkbox" name="autopilot"> Autopilot: tim bekerja sendiri setiap hari</label>
+                    <div class="wide studio-actions">
+                        <button type="submit" class="btn"><i class='bx bx-save'></i> Simpan</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+
+        <p class="legal-links"><a href="/datenschutz">Datenschutz</a></p>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <script src="konten.js"></script>
+    </body>
+</html>

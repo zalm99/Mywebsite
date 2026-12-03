@@ -9,9 +9,20 @@
   "redirects": [
     {
       "source": "/",
-      "has": [{ "type": "host", "value": "hep25-lernraum.vercel.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "hep25-lernraum.vercel.app"
+        }
+      ],
       "destination": "/hep25",
       "permanent": false
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/konten",
+      "schedule": "0 3 * * *"
     }
   ]
 }
