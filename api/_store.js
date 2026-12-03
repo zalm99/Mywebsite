@@ -60,6 +60,7 @@ function runMemory([cmd, key, ...args]) {
     case "HSET": { const h = memGet(key) || {}; for (let i = 0; i + 1 < args.length; i += 2) h[args[i]] = args[i + 1]; mem.set(key, h); return 1; }
     case "HDEL": { const h = memGet(key) || {}; let n = 0; for (const f of args) { if (f in h) { delete h[f]; n++; } } mem.set(key, h); return n; }
     case "HLEN": { const h = memGet(key) || {}; return Object.keys(h).length; }
+    case "LLEN": return (memGet(key) || []).length;
     case "MGET": return [key, ...args].map((k) => memGet(k) ?? null);
     default: throw new Error("Perintah memori tidak didukung: " + cmd);
   }

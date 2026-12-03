@@ -95,7 +95,7 @@
 }
 .team-tabs{
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     gap: 1rem;
     margin-bottom: 2rem;
 }
@@ -295,6 +295,24 @@
     background: var(--accent);
     color: #fff;
 }
+.mod-file{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    margin-top: 1rem;
+    font-size: 1.4rem;
+}
+.mod-file a{ color: var(--primary); font-weight: 600; text-decoration: underline; }
+.mod-file img{
+    max-width: 22rem;
+    max-height: 16rem;
+    border-radius: 1rem;
+    border: 1px solid var(--border);
+}
+.mod-item details{ margin-top: 0.8rem; font-size: 1.4rem; }
+.mod-item details summary{ cursor: pointer; color: var(--primary); font-weight: 600; }
+.mod-item details p{ max-height: 30rem; overflow: auto; margin-top: 0.6rem; }
 .mod-empty{
     font-size: 1.4rem;
     color: var(--muted);

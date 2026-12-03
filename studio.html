@@ -49,6 +49,7 @@
                 <button type="button" role="tab" class="team-tab" data-role="assistant" aria-selected="false"><i class='bx bx-edit'></i><span>Asisten</span></button>
                 <button type="button" role="tab" class="team-tab" data-role="editor" aria-selected="false"><i class='bx bx-cut'></i><span>Editor</span></button>
                 <button type="button" role="tab" class="team-tab" data-role="moderation" aria-selected="false"><i class='bx bx-check-shield'></i><span>Werkstatt</span><b class="badge" id="pending-badge" hidden></b></button>
+                <button type="button" role="tab" class="team-tab" data-role="hep25" aria-selected="false"><i class='bx bx-book-open'></i><span>HEP25</span><b class="badge" id="hep25-badge" hidden></b></button>
             </div>
 
             <!-- Manager -->
@@ -106,6 +107,17 @@
                 <div class="mod-list" id="mod-approved"></div>
             </section>
 
+            <!-- Moderasi materi HEP25 -->
+            <section class="studio-card role-panel" data-panel="hep25" hidden>
+                <h2>📚 Moderasi materi HEP25</h2>
+                <p class="muted">Upload teman dari <a href="/hep25#material" target="_blank" rel="noopener">arsip materi HEP25</a> masuk ke sini dulu. Buka file-nya sebelum menyetujui. Setujui hanya yang <strong>tanpa data klien</strong>, bukan scan buku/materi berhak cipta, dan bukan spam. Menghapus juga menghapus file-nya.</p>
+                <p class="mod-demo" id="hep-demo" hidden></p>
+                <h3 class="mod-title">Menunggu persetujuan</h3>
+                <div class="mod-list" id="hep-pending"></div>
+                <h3 class="mod-title">Sudah tampil di HEP25</h3>
+                <div class="mod-list" id="hep-approved"></div>
+            </section>
+
             <!-- Alat Ausbildung -->
             <section class="studio-card">
                 <h2>🧩 Alat Ausbildung</h2>
@@ -114,6 +126,7 @@
                     <a href="/karten" class="btn btn-outline"><i class='bx bx-printer'></i> Cetak Bildkarten &amp; Ampelkarten</a>
                     <a href="/werkstatt" class="btn btn-outline"><i class='bx bx-wrench'></i> Buka Praxis-Werkstatt</a>
                     <a href="/projekt" class="btn btn-outline"><i class='bx bx-group'></i> Projektraum Frühlingsfest</a>
+                    <a href="/hep25" class="btn btn-outline"><i class='bx bx-book-open'></i> HEP25</a>
                 </div>
             </section>
 
