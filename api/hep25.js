@@ -6,12 +6,14 @@
 //   { action: "bericht", text, kind }           -> Berichtsheft-Eintrag sprachlich überarbeiten + Feedback
 //   { action: "begriff", term }                 -> Fachbegriff einfach erklären (DE + Übersetzung ID)
 //   { action: "podcast", topic, notes, minutes, lang, style, hosts } -> Skript Lern-Podcast (2 Stimmen)
+// quiz/cards/podcast menerima juga "materialId": materi yang sudah disetujui (teks, PDF atau foto) dipakai sebagai sumber.
 // "ui": "de" | "id" -> bahasa penjelasan/masukan AI dan pesan error. Konten belajar tetap Jerman.
 // Batas: per IP (di-hash) 30 permintaan per jam, bila database tersedia.
 import Anthropic from "@anthropic-ai/sdk";
 import { createHash } from "node:crypto";
 import { pipeline } from "./_store.js";
 import { readJsonBody, sendJson } from "./werkstatt.js";
+import { loadApprovedMaterial } from "./hep25-materials.js";
 
 const client = new Anthropic({
   defaultHeaders: process.env.ANTHROPIC_WORKSPACE_ID
@@ -147,6 +149,7 @@ const M = {
   down: ["KI-Dienst gerade nicht erreichbar.", "Layanan AI sedang tidak bisa dihubungi."],
   server: ["Serverfehler.", "Terjadi kesalahan server."],
   bad: ["Ungültige Anfrage.", "Permintaan tidak valid."],
+  material: ["Material nicht gefunden.", "Materi tidak ditemukan."],
 };
 const msg = (ui, key) => M[key][ui === "id" ? 1 : 0];
 const explainLang = (ui) =>
@@ -177,6 +180,30 @@ async function rateLimited(req) {
     if (!err.notConfigured) console.error("HEP25: Rate-Limit nicht prüfbar:", err.message);
     return false;
   }
+}
+
+// Susun isi pesan: teks pengguna + (opsional) materi dari arsip HEP25
+async function withMaterial(user, materialId) {
+  const id = typeof materialId === "string" ? materialId.slice(0, 64) : "";
+  if (!id) return { content: user };
+  const item = await loadApprovedMaterial(id);
+  if (!item) return { error: "material" };
+  const blocks = [];
+  const f = item.file;
+  if (f) {
+    const isData = f.url.startsWith("data:");
+    const source = isData
+      ? { type: "base64", media_type: f.type, data: f.url.replace(/^data:[^,]*,/, "") }
+      : { type: "url", url: f.url };
+    blocks.push({ type: f.type === "application/pdf" ? "document" : "image", source });
+  }
+  const parts = [`Lernmaterial aus dem HEP25-Archiv: „${item.title}“ (Thema: ${item.topic}).`];
+  if (item.description) parts.push(`Beschreibung: ${item.description}`);
+  if (item.text) parts.push(`Text des Materials:\n${item.text}`);
+  if (f) parts.push("Die angehängte Datei gehört zu diesem Material.");
+  parts.push("Stütze dich vor allem auf dieses Material.", "", user);
+  blocks.push({ type: "text", text: parts.join("\n") });
+  return { content: blocks, title: item.title };
 }
 
 async function ask({ system, user, schema, maxTokens, ui, effort = "low" }) {
@@ -221,7 +248,7 @@ export default async function handler(req, res) {
     if (body.action === "quiz" || body.action === "cards") {
       const topic = clean(body.topic, 120);
       const notes = clean(body.notes, 8000);
-      if (!topic && notes.length < 20) return sendJson(res, 400, { error: msg(ui, "topic") });
+      if (!topic && notes.length < 20 && !body.materialId) return sendJson(res, 400, { error: msg(ui, "topic") });
       const isQuiz = body.action === "quiz";
       const count = countOf(body.count, 3, isQuiz ? 10 : 15, isQuiz ? 5 : 8);
       const system = isQuiz
@@ -230,8 +257,9 @@ Erstelle genau ${count} Multiple-Choice-Fragen zur Prüfungsvorbereitung. Jede F
 Wenn Notizen mitgeschickt werden, stütze dich vor allem darauf.`
         : `${BASE_RULES}
 Erstelle genau ${count} Lernkarten auf Deutsch (Prüfungssprache). "front" ist eine kurze Frage oder ein Begriff, "back" eine knappe, korrekte Antwort (höchstens 3 Sätze). Wenn Notizen mitgeschickt werden, stütze dich vor allem darauf.`;
-      const user = `Thema: ${topic || "(siehe Notizen)"}${notes ? `\n\nMeine Notizen:\n${notes}` : ""}`;
-      const { data, error } = await ask({ system, user, schema: isQuiz ? QUIZ_SCHEMA : CARDS_SCHEMA, maxTokens: 6000, ui });
+      const mat = await withMaterial(`Thema: ${topic || "(siehe Material/Notizen)"}${notes ? `\n\nMeine Notizen:\n${notes}` : ""}`, body.materialId);
+      if (mat.error) return sendJson(res, 404, { error: msg(ui, "material") });
+      const { data, error } = await ask({ system, user: mat.content, schema: isQuiz ? QUIZ_SCHEMA : CARDS_SCHEMA, maxTokens: 6000, ui });
       if (error) return sendJson(res, 502, { error });
       if (isQuiz) {
         const questions = (data.questions || [])
@@ -276,7 +304,7 @@ Sprache: "improved" immer auf Deutsch. "feedback" und "reflectionQuestions": ${e
     if (body.action === "podcast") {
       const topic = clean(body.topic, 120);
       const notes = clean(body.notes, 8000);
-      if (!topic && notes.length < 20) return sendJson(res, 400, { error: msg(ui, "topic") });
+      if (!topic && notes.length < 20 && !body.materialId) return sendJson(res, 400, { error: msg(ui, "topic") });
       const minutes = [5, 10, 15].includes(Number(body.minutes)) ? Number(body.minutes) : 10;
       const lang = POD_LANGS[body.lang] ? body.lang : "de";
       const style = POD_STYLES[body.style] || POD_STYLES.locker;
@@ -296,8 +324,9 @@ Aufbau: kurze Begrüßung mit Thema → Erklärung in Schritten mit Beispielen a
 Die Zeilen werden von einer Sprachausgabe vorgelesen: keine Regieanweisungen, keine Geräusche in Klammern, keine Emojis, keine Aufzählungszeichen, Abkürzungen beim ersten Mal ausschreiben.
 Wenn Notizen mitgeschickt werden, stütze dich vor allem darauf und erfinde keine Fakten. Bei rechtlichen Details vorsichtig formulieren.
 "title": kurzer Folgentitel. "summary": 1–2 Sätze, worum es geht (${ui === "id" ? "auf Indonesisch" : "auf Deutsch"}).`;
-      const user = `Thema: ${topic || "(siehe Notizen)"}${notes ? `\n\nNotizen:\n${notes}` : ""}`;
-      const { data, error } = await ask({ system, user, schema: PODCAST_SCHEMA, maxTokens: 12000, ui, effort: "medium" });
+      const mat = await withMaterial(`Thema: ${topic || "(siehe Material/Notizen)"}${notes ? `\n\nNotizen:\n${notes}` : ""}`, body.materialId);
+      if (mat.error) return sendJson(res, 404, { error: msg(ui, "material") });
+      const { data, error } = await ask({ system, user: mat.content, schema: PODCAST_SCHEMA, maxTokens: 12000, ui, effort: "medium" });
       if (error) return sendJson(res, 502, { error });
       const lines = (data.lines || [])
         .map((l) => ({ speaker: Number(l.speaker) === 1 ? 1 : 0, lang: l.lang === "id" ? "id" : "de", text: str(l.text, 1200) }))
@@ -328,6 +357,7 @@ Falls der Begriff nicht existiert oder unklar ist, sage das ehrlich in "definiti
       related: strList(data.related, 5, 60),
     });
   } catch (err) {
+    if (err.notConfigured) return sendJson(res, 503, { error: msg(ui, "material") });
     if (err instanceof Anthropic.RateLimitError) return sendJson(res, 429, { error: msg(ui, "busy") });
     if (err instanceof Anthropic.APIError) {
       console.error("HEP25: Claude API error:", err.status, err.message, "request-id:", err.requestID);

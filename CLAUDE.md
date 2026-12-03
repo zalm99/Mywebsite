@@ -24,7 +24,8 @@ API (`api/`):
 - `chat.js`: chat publik. `SYSTEM_PROMPT` berisi data CV.
 - `studio.js`: tim AI. `STYLE_GUIDE` = "Gaya Video Yusril".
 - `werkstatt.js` dan `werkstatt-admin.js`: kiriman publik dan moderasinya.
-- `hep25.js`: AI HEP25 (quiz, cards, bericht, begriff, podcast), tidak menyimpan teks; `ui: "id"` membuat penjelasan & error berbahasa Indonesia; batas 30/jam per IP (hash) bila Redis ada; podcast memakai effort `medium` (sama seperti presentasi Projektraum, tanpa `maxDuration` khusus).
+- `hep25-materials.js`: arsip materi HEP25 (publik upload → moderasi di tab HEP25 Studio dengan `STUDIO_PASSWORD`). Teks di Redis (`hep25:mat:*`), file PDF/foto maks. 3 MB di **Vercel Blob** (`BLOB_READ_WRITE_TOKEN`, URL acak, baru publik setelah disetujui). Tanpa token: lokal pakai data URL, di Vercel upload file ditolak 503 (teks tetap jalan).
+- `hep25.js`: AI HEP25 (quiz, cards, bericht, begriff, podcast), tidak menyimpan teks; `materialId` memakai materi yang disetujui (teks/PDF/foto) sebagai sumber; `ui: "id"` membuat penjelasan & error berbahasa Indonesia; batas 30/jam per IP (hash) bila Redis ada; podcast memakai effort `medium` (sama seperti presentasi Projektraum, tanpa `maxDuration` khusus).
 - `projekt.js`: Projektraum, termasuk structured output untuk protokol dan presentasi.
 - `_store.js`: Redis lewat REST Upstash **atau** `REDIS_URL` (paket `redis`). Tanpa variabel database: memori untuk lokal, dan 503 di Vercel.
 
@@ -38,6 +39,7 @@ API (`api/`):
 - `ANTHROPIC_API_KEY`: wajib, key pribadi `sk-ant-usr…`. Opsional: `ANTHROPIC_WORKSPACE_ID`.
 - `STUDIO_PASSWORD`: untuk Studio dan moderasi Werkstatt.
 - `FRUEHLINGSFEST_PASSWORD` (atau `PROJEKT_PASSWORD`): untuk Projektraum.
+- File HEP25: Vercel Blob (`BLOB_READ_WRITE_TOKEN`, otomatis setelah Blob store dihubungkan ke proyek).
 - Database: Redis dari Vercel Marketplace (`REDIS_URL`), atau Upstash REST (`KV_REST_API_*` / `UPSTASH_REDIS_REST_*`, awalan apa pun dikenali).
 
 ## Model AI

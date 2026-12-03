@@ -420,7 +420,7 @@ aiForm.addEventListener('submit', async e => {
     setStatus(aiStatus, mode === 'quiz' ? t('learn.busyQuiz') : t('learn.busyCards'), 'busy');
     try {
         const topic = currentTopic === 'Allgemein' ? 'Heilerziehungspflege allgemein' : currentTopic;
-        const res = await ai({ action: mode, topic, notes: aiForm.notes.value, count: Number(aiForm.count.value) });
+        const res = await ai({ action: mode, topic, notes: aiForm.notes.value, count: Number(aiForm.count.value), materialId: selectedMaterial?.id });
         if (mode === 'quiz') {
             if (!res.questions?.length) throw new Error(t('learn.noQuestions'));
             setStatus(aiStatus, '');
@@ -813,6 +813,7 @@ podForm.addEventListener('submit', async e => {
             lang: podForm.lang.value,
             style: podForm.style.value,
             hosts,
+            materialId: selectedMaterial?.id,
         });
         if (!res.lines?.length) throw new Error(t('common.aiDown'));
         const ep = {
@@ -838,6 +839,277 @@ podForm.addEventListener('submit', async e => {
     }
 });
 window.addEventListener('pagehide', () => synth && synth.cancel());
+
+// ===== Materialarchiv (gemeinsam, moderiert) =====
+const MAX_UPLOAD = 3 * 1024 * 1024;
+const matGrid = document.getElementById('mat-grid');
+const matStatus = document.getElementById('mat-status');
+const matSearch = document.getElementById('mat-search');
+const matFilter = document.getElementById('mat-filter');
+const matForm = document.getElementById('mat-form');
+const matFormStatus = matForm.querySelector('.form-status');
+const matFileInfo = document.getElementById('mat-file-info');
+const dlgMaterial = document.getElementById('dlg-material');
+const dlgRead = document.getElementById('dlg-read');
+let materials = [];
+let materialsLoaded = false;
+let selectedMaterial = null; // { id, title }
+let readingMaterial = null;
+let preparedFile = null; // { name, type, data, size }
+
+async function matApi(payload) {
+    const res = await fetch('/api/hep25-materials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+    });
+    let json = {};
+    try { json = await res.json(); } catch (e) { /* abaikan */ }
+    if (!res.ok || json.error) throw new Error(json.error || t('common.aiDown'));
+    return json;
+}
+const formatSize = n => (n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
+
+function materialTopics() {
+    const set = new Set([...data.topics, ...materials.map(m => m.topic)]);
+    set.delete('');
+    return [...set];
+}
+function fillTopicSelects() {
+    const keep = matFilter.value;
+    matFilter.textContent = '';
+    const all = el('option', '', t('mat.allTopics'));
+    all.value = '';
+    matFilter.appendChild(all);
+    materialTopics().forEach(topic => matFilter.appendChild(el('option', '', topic)));
+    matFilter.value = keep && [...matFilter.options].some(o => o.value === keep) ? keep : '';
+    const sel = document.getElementById('mat-topic');
+    const keep2 = sel.value || currentTopic;
+    sel.textContent = '';
+    data.topics.forEach(topic => sel.appendChild(el('option', '', topic)));
+    sel.value = data.topics.includes(keep2) ? keep2 : data.topics[0];
+}
+
+function renderMaterials() {
+    fillTopicSelects();
+    matGrid.textContent = '';
+    const q = matSearch.value.trim().toLowerCase();
+    const topic = matFilter.value;
+    const list = materials.filter(m => (!topic || m.topic === topic)
+        && (!q || [m.title, m.description, m.topic, m.name, m.file?.name].some(x => String(x || '').toLowerCase().includes(q))));
+    const empty = document.getElementById('mat-empty');
+    empty.hidden = !materialsLoaded || list.length > 0;
+    empty.querySelector('p').textContent = materials.length ? t('mat.noMatch') : t('mat.empty');
+    list.forEach(m => {
+        const card = el('article', 'mat-card' + (selectedMaterial?.id === m.id ? ' selected' : ''));
+        const isPdf = m.file?.type === 'application/pdf';
+        const isImg = m.file && !isPdf;
+        if (isImg) {
+            const img = el('img', 'mat-thumb');
+            img.src = m.file.url;
+            img.alt = '';
+            img.loading = 'lazy';
+            card.appendChild(img);
+        }
+        card.appendChild(el('span', 'chip-cat', m.topic));
+        card.appendChild(el('h3', '', m.title));
+        if (m.description) card.appendChild(el('p', '', m.description));
+        const bits = [];
+        if (m.file) bits.push(`${isPdf ? '📄 PDF' : '🖼️'} ${formatSize(m.file.size)}`);
+        if (m.hasText) bits.push(t('mat.textInfo'));
+        bits.push(formatDate(m.createdAt.slice(0, 10)));
+        if (m.name) bits.push(t('mat.by', { name: m.name }));
+        card.appendChild(el('p', 'mat-meta', bits.join(' · ')));
+        const actions = el('div', 'mat-actions');
+        if (m.file) {
+            const a = el('a', 'btn btn-ghost btn-sm');
+            a.href = m.file.url;
+            a.target = '_blank';
+            a.rel = 'noopener';
+            a.appendChild(el('i', 'bx bx-link-external'));
+            a.appendChild(document.createTextNode(' ' + t('mat.open')));
+            actions.appendChild(a);
+        }
+        if (m.hasText) {
+            const b = el('button', 'btn btn-ghost btn-sm');
+            b.type = 'button';
+            b.appendChild(el('i', 'bx bx-book-reader'));
+            b.appendChild(document.createTextNode(' ' + t('mat.read')));
+            b.addEventListener('click', () => openReader(m));
+            actions.appendChild(b);
+        }
+        const use = el('button', 'btn btn-sm');
+        use.type = 'button';
+        use.appendChild(el('i', 'bx bx-brain'));
+        use.appendChild(document.createTextNode(' ' + t('mat.useAi')));
+        use.addEventListener('click', () => selectMaterial(m));
+        actions.appendChild(use);
+        card.appendChild(actions);
+        matGrid.appendChild(card);
+    });
+}
+matSearch.addEventListener('input', renderMaterials);
+matFilter.addEventListener('change', renderMaterials);
+
+async function loadMaterials() {
+    setStatus(matStatus, t('mat.loading'), 'busy');
+    try {
+        const res = await matApi({ action: 'list' });
+        materials = res.items || [];
+        materialsLoaded = true;
+        setStatus(matStatus, res.demo ? t('mat.demo') : '');
+    } catch (err) {
+        materialsLoaded = true;
+        setStatus(matStatus, err.message, 'error');
+    }
+    renderMaterials();
+}
+
+function updateMaterialChips() {
+    document.querySelectorAll('[data-mat-chip]').forEach(chip => {
+        chip.hidden = !selectedMaterial;
+        chip.querySelector('b').textContent = selectedMaterial ? selectedMaterial.title : '';
+    });
+}
+function selectMaterial(m) {
+    selectedMaterial = { id: m.id, title: m.title };
+    if (!podForm.topic.value.trim()) podForm.topic.value = m.title.slice(0, 120);
+    if (data.topics.includes(m.topic)) currentTopic = m.topic;
+    dlgRead.open && dlgRead.close();
+    updateMaterialChips();
+    renderLearn();
+    renderMaterials();
+    showToast(t('mat.selected', { title: m.title }));
+    scrollToEl(document.getElementById('ai-form'), 'center');
+}
+document.querySelectorAll('[data-mat-clear]').forEach(b => b.addEventListener('click', () => {
+    selectedMaterial = null;
+    updateMaterialChips();
+    renderMaterials();
+}));
+
+async function openReader(m) {
+    readingMaterial = m;
+    document.getElementById('read-title').textContent = m.title;
+    document.getElementById('read-meta').textContent = `${m.topic} · ${formatDate(m.createdAt.slice(0, 10))}${m.name ? ' · ' + t('mat.by', { name: m.name }) : ''}`;
+    const box = document.getElementById('read-text');
+    box.textContent = t('mat.loading');
+    dlgRead.showModal();
+    try {
+        const res = await matApi({ action: 'get', id: m.id });
+        readingMaterial = { ...m, text: res.item.text };
+        box.textContent = res.item.text;
+    } catch (err) {
+        box.textContent = err.message;
+    }
+}
+document.getElementById('read-use').addEventListener('click', () => readingMaterial && selectMaterial(readingMaterial));
+document.getElementById('read-copy').addEventListener('click', async () => {
+    if (!readingMaterial?.text) return;
+    try { await navigator.clipboard.writeText(readingMaterial.text); showToast(t('mat.copied')); }
+    catch (e) { /* abaikan */ }
+});
+
+// Foto diperkecil di browser (maks. 2000 px, JPEG) supaya upload cepat dan di bawah 3 MB
+function readAsDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => reject(r.error);
+        r.readAsDataURL(blob);
+    });
+}
+async function shrinkImage(file) {
+    const url = URL.createObjectURL(file);
+    try {
+        const img = await new Promise((resolve, reject) => {
+            const i = new Image();
+            i.onload = () => resolve(i);
+            i.onerror = reject;
+            i.src = url;
+        });
+        const scale = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.naturalWidth * scale);
+        canvas.height = Math.round(img.naturalHeight * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        for (const q of [0.85, 0.72, 0.6, 0.45]) {
+            const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', q));
+            if (blob && blob.size <= MAX_UPLOAD) return blob;
+        }
+        return null;
+    } finally {
+        URL.revokeObjectURL(url);
+    }
+}
+matForm.file.addEventListener('change', async () => {
+    preparedFile = null;
+    matFileInfo.textContent = '';
+    const file = matForm.file.files[0];
+    if (!file) return;
+    try {
+        if (file.type === 'application/pdf') {
+            if (file.size > MAX_UPLOAD) throw new Error(t('mat.tooBig'));
+            preparedFile = { name: file.name, type: file.type, data: await readAsDataUrl(file), size: file.size };
+            matFileInfo.textContent = t('mat.fileOk', { name: file.name, size: formatSize(file.size) });
+        } else if (file.type.startsWith('image/') || /\.(heic|heif)$/i.test(file.name)) {
+            const blob = await shrinkImage(file).catch(() => { throw new Error(t('mat.badType')); });
+            if (!blob) throw new Error(t('mat.tooBig'));
+            const name = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+            preparedFile = { name, type: 'image/jpeg', data: await readAsDataUrl(blob), size: blob.size };
+            matFileInfo.textContent = t('mat.photoShrunk', { size: formatSize(blob.size) });
+        } else {
+            throw new Error(t('mat.badType'));
+        }
+    } catch (err) {
+        matForm.file.value = '';
+        matFileInfo.textContent = err.message;
+    }
+});
+
+document.getElementById('mat-open-upload').addEventListener('click', () => {
+    fillTopicSelects();
+    setStatus(matFormStatus, '');
+    dlgMaterial.showModal();
+});
+[dlgMaterial, dlgRead].forEach(dlg => {
+    dlg.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => dlg.close()));
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+});
+matForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = matForm;
+    if (!preparedFile && f.text.value.trim().length < 20) return setStatus(matFormStatus, t('mat.needContent'), 'error');
+    const btn = f.querySelector('button[type=submit]');
+    btn.disabled = true;
+    setStatus(matFormStatus, t('mat.sending'), 'busy');
+    try {
+        await matApi({
+            action: 'submit',
+            title: f.title.value,
+            topic: f.topic.value,
+            description: f.description.value,
+            text: f.text.value,
+            name: f.name.value,
+            website: f.website.value,
+            noClientData: f.noClientData.checked,
+            rightsOk: f.rightsOk.checked,
+            file: preparedFile ? { name: preparedFile.name, type: preparedFile.type, data: preparedFile.data } : null,
+        });
+        f.reset();
+        preparedFile = null;
+        matFileInfo.textContent = '';
+        setStatus(matFormStatus, t('mat.sent'), 'success');
+        setTimeout(() => { if (dlgMaterial.open) dlgMaterial.close(); setStatus(matFormStatus, ''); }, 2600);
+    } catch (err) {
+        setStatus(matFormStatus, err.message, 'error');
+    } finally {
+        btn.disabled = false;
+    }
+});
 
 // ===== Termine & Aufgaben =====
 let eventFilter = 'open';
@@ -1031,6 +1303,8 @@ function renderAll() {
     if (currentEp) openEpisode(currentEp, false);
     renderEvents();
     renderGlossary();
+    renderMaterials();
+    updateMaterialChips();
     if (lastQuiz && !quizBox.hidden) updateQuizScore();
 }
 document.querySelectorAll('.lang-switch button').forEach(btn => btn.addEventListener('click', () => applyHepLang(btn.dataset.lang)));
@@ -1038,3 +1312,4 @@ data = loadData();
 reportForm.date.value = today();
 document.addEventListener('langchange', renderAll);
 applyHepLang(detectHepLang()); // memicu renderAll lewat event langchange
+loadMaterials();

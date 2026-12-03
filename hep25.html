@@ -20,6 +20,7 @@
             <a href="#uebersicht" class="logo">HEP<span>25</span></a>
             <nav class="ws-nav" aria-label="HEP25">
                 <a href="#lernen" data-i18n="nav.lernen">Lernen</a>
+                <a href="#material" data-i18n="nav.material">Material</a>
                 <a href="#bericht" data-i18n="nav.bericht">Berichtsheft</a>
                 <a href="#podcast" data-i18n="nav.podcast">Podcast</a>
                 <a href="#termine" data-i18n="nav.termine">Termine</a>
@@ -108,6 +109,7 @@
                     <hr>
                     <h3 data-i18n="learn.ai">✨ Mit KI erstellen</h3>
                     <form class="ab-form" id="ai-form">
+                        <div class="mat-chip" data-mat-chip hidden><i class='bx bx-paperclip'></i> <span data-i18n="mat.using">Material:</span> <b></b><button type="button" class="mat-chip-x" data-mat-clear aria-label="Entfernen" data-i18n-aria="common.delete"><i class='bx bx-x'></i></button></div>
                         <label><span data-i18n="learn.notes">Notizen aus dem Unterricht (optional)</span><textarea name="notes" rows="4" maxlength="8000" data-i18n-placeholder="learn.notesPh" placeholder="Füge hier deine Mitschrift ein. Ohne Notizen nutzt die KI das gewählte Thema."></textarea></label>
                         <div class="row">
                             <label><span data-i18n="learn.count">Anzahl</span><select name="count"><option>5</option><option selected>8</option><option>10</option></select></label>
@@ -133,8 +135,24 @@
             </div>
         </section>
 
+        <!-- Materialarchiv -->
+        <section id="material" class="ws-section">
+            <h2 class="heading" data-i18n="mat.title">Material<span>archiv</span></h2>
+            <p class="section-lead" data-i18n="mat.lead">Unterrichtsmaterial gemeinsam sammeln: Mitschriften, Zusammenfassungen, PDFs und Fotos von Tafelbildern. Neue Uploads erscheinen nach einer kurzen Prüfung. Mit einem Klick wird daraus ein Quiz, Lernkarten oder ein Podcast.</p>
+            <div class="panel ab-wide">
+                <div class="ab-form mat-toolbar">
+                    <label class="grow"><span class="sr-only" data-i18n="mat.search">Material suchen</span><input type="search" id="mat-search" maxlength="80" data-i18n-placeholder="mat.searchPh" placeholder="Material suchen …" autocomplete="off"></label>
+                    <label><span class="sr-only" data-i18n="pod.topic">Thema</span><select id="mat-filter"></select></label>
+                    <button type="button" class="btn btn-sm" id="mat-open-upload"><i class='bx bx-cloud-upload'></i> <span data-i18n="mat.upload">Material hochladen</span></button>
+                </div>
+                <p class="form-status" id="mat-status" role="status" aria-live="polite"></p>
+                <div class="mat-grid" id="mat-grid"></div>
+                <div class="empty" id="mat-empty" hidden><span>📚</span><p data-i18n="mat.empty">Noch kein Material. Lade das erste hoch!</p></div>
+            </div>
+        </section>
+
         <!-- Berichtsheft -->
-        <section id="bericht" class="ws-section">
+        <section id="bericht" class="ws-section ws-alt">
             <h2 class="heading" data-i18n="report.title">Berichts<span>heft</span></h2>
             <p class="section-lead" data-i18n="report.lead">Tages- und Wochenberichte, Reflexionen und Beobachtungen schreiben. Die KI hilft beim Formulieren auf Deutsch.</p>
             <div class="ab-grid">
@@ -191,13 +209,14 @@
         </section>
 
         <!-- Podcast -->
-        <section id="podcast" class="ws-section ws-alt">
+        <section id="podcast" class="ws-section">
             <h2 class="heading" data-i18n="pod.title">Lern-<span>Podcast</span></h2>
             <p class="section-lead" data-i18n="pod.lead">Die KI schreibt aus einem Thema oder deinen Notizen eine Podcast-Folge mit zwei Stimmen. Anhören direkt im Browser, zum Beispiel unterwegs, oder als Skript für eure eigene Aufnahme nutzen.</p>
             <div class="ab-grid pod-grid">
                 <div class="panel">
                     <h3 data-i18n="pod.new">🎙️ Neue Folge</h3>
                     <form class="ab-form" id="pod-form">
+                        <div class="mat-chip" data-mat-chip hidden><i class='bx bx-paperclip'></i> <span data-i18n="mat.using">Material:</span> <b></b><button type="button" class="mat-chip-x" data-mat-clear aria-label="Entfernen" data-i18n-aria="common.delete"><i class='bx bx-x'></i></button></div>
                         <label><span data-i18n="pod.topic">Thema</span><input name="topic" maxlength="120" required data-i18n-placeholder="pod.topicPh" placeholder="z. B. Das Bundesteilhabegesetz einfach erklärt"></label>
                         <label><span data-i18n="learn.notes">Notizen aus dem Unterricht (optional)</span><textarea name="notes" rows="4" maxlength="8000" data-i18n-placeholder="pod.notesPh" placeholder="Mitschrift oder Stichpunkte einfügen. Die Folge stützt sich dann darauf."></textarea></label>
                         <div class="row">
@@ -265,7 +284,7 @@
         </section>
 
         <!-- Termine & Aufgaben -->
-        <section id="termine" class="ws-section">
+        <section id="termine" class="ws-section ws-alt">
             <h2 class="heading" data-i18n="ev.title">Termine &amp; <span>Aufgaben</span></h2>
             <p class="section-lead" data-i18n="ev.lead">Schulblöcke, Praxiseinsätze, Abgaben und Prüfungen im Blick behalten.</p>
             <div class="panel ab-wide">
@@ -294,7 +313,7 @@
         </section>
 
         <!-- Glossar -->
-        <section id="glossar" class="ws-section ws-alt">
+        <section id="glossar" class="ws-section">
             <h2 class="heading" data-i18n="gl.title">Fach<span>begriffe</span></h2>
             <p class="section-lead" data-i18n="gl.lead">Wichtige Begriffe der Heilerziehungspflege, kurz erklärt, mit Übersetzung ins Indonesische. Fehlt ein Begriff? Die KI erklärt ihn dir.</p>
             <div class="panel ab-wide">
@@ -312,6 +331,45 @@
             <p class="ws-footer-note" data-i18n="footer.note">Alle Einträge bleiben in deinem Browser. Nur für KI-Funktionen wird der jeweilige Text an Anthropic gesendet und nicht gespeichert. KI-Antworten können Fehler enthalten: Bitte mit Unterrichtsunterlagen vergleichen.</p>
             <p class="copyright">© HEP25 · <a href="/werkstatt">Praxis-Werkstatt</a> · <a href="/datenschutz">Datenschutz</a></p>
         </footer>
+
+        <!-- Dialog: Material hochladen -->
+        <dialog class="ws-dialog" id="dlg-material">
+            <form class="ws-form" id="mat-form">
+                <div class="dlg-head">
+                    <h3 data-i18n="mat.uploadTitle">📤 Material hochladen</h3>
+                    <button type="button" class="dlg-close" data-close aria-label="Schließen" data-i18n-aria="common.close"><i class='bx bx-x'></i></button>
+                </div>
+                <label><span data-i18n="mat.fTitle">Titel *</span><input name="title" maxlength="100" required data-i18n-placeholder="mat.fTitlePh" placeholder="z. B. Zusammenfassung ICF, Block 2"></label>
+                <label><span data-i18n="pod.topic">Thema</span><select name="topic" id="mat-topic"></select></label>
+                <label><span data-i18n="mat.fDesc">Kurzbeschreibung</span><textarea name="description" rows="2" maxlength="600" data-i18n-placeholder="mat.fDescPh" placeholder="Worum geht es? Aus welchem Unterricht?"></textarea></label>
+                <label><span data-i18n="mat.fText">Text (optional)</span><textarea name="text" rows="6" maxlength="20000" data-i18n-placeholder="mat.fTextPh" placeholder="Mitschrift oder Zusammenfassung hier einfügen."></textarea></label>
+                <label><span data-i18n="mat.fFile">Datei (optional): PDF oder Foto, max. 3 MB</span><input type="file" name="file" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/*"></label>
+                <p class="muted small" id="mat-file-info"></p>
+                <label><span data-i18n="mat.fName">Dein Name (optional)</span><input name="name" maxlength="40" data-i18n-placeholder="mat.fNamePh" placeholder="Vorname oder Spitzname"></label>
+                <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+                <label class="consent"><input type="checkbox" name="noClientData" required> <span data-i18n="mat.consent1">Das Material enthält <strong>keine Namen, Fotos, Diagnosen oder Adressen von Klient*innen</strong>.</span></label>
+                <label class="consent"><input type="checkbox" name="rightsOk" required> <span data-i18n="mat.consent2">Es ist meine eigene Mitschrift oder Material, das geteilt werden darf (z. B. frei verfügbar oder von der Lehrkraft freigegeben). Keine eingescannten Bücher.</span></label>
+                <p class="form-status" role="status" aria-live="polite"></p>
+                <button type="submit" class="btn"><i class='bx bx-send'></i> <span data-i18n="mat.send">Hochladen</span></button>
+                <p class="muted small" data-i18n="mat.note">Dein Material erscheint, nachdem es geprüft wurde. Hinweise: <a href="/datenschutz#hep25">Datenschutz</a>.</p>
+            </form>
+        </dialog>
+
+        <!-- Dialog: Material lesen -->
+        <dialog class="ws-dialog mat-reader" id="dlg-read">
+            <div class="ws-form">
+                <div class="dlg-head">
+                    <h3 id="read-title"></h3>
+                    <button type="button" class="dlg-close" data-close aria-label="Schließen" data-i18n-aria="common.close"><i class='bx bx-x'></i></button>
+                </div>
+                <p class="muted small" id="read-meta"></p>
+                <div class="read-text" id="read-text"></div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-sm" id="read-use"><i class='bx bx-brain'></i> <span data-i18n="mat.useAi">Mit KI lernen</span></button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="read-copy"><i class='bx bx-copy'></i> <span data-i18n="mat.copy">Text kopieren</span></button>
+                </div>
+            </div>
+        </dialog>
 
         <!-- Dialog: Zeitraum -->
         <dialog class="ws-dialog" id="dlg-dates">
