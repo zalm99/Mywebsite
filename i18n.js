@@ -326,6 +326,11 @@ const TRANSLATIONS = {
     "de": "Nur für das Team, mit Passwort",
     "id": "Khusus tim, butuh password"
   },
+  "nav.ausbildung": {
+    "en": "Training room",
+    "de": "Ausbildungsraum",
+    "id": "Ruang Ausbildung"
+  },
   "nav.projekt": {
     "en": "Project room",
     "de": "Projektraum",

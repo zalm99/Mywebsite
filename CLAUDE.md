@@ -17,12 +17,14 @@ Tanpa framework (HTML/CSS/JS biasa) + fungsi serverless Node di `api/`, di-host 
 | `/karten` | `karten.*` | DE | Cetak Bildkarten/Ampelkarten/Auftragskarte, data hanya di localStorage |
 | `/studio` | `studio.*` | ID | Pribadi: tim AI konten Instagram + moderasi Werkstatt |
 | `/projekt` | `projekt.*` | DE | Tim Frühlingsfest (Charlie, Silvia, Yusril, Aya): tugas, budget, ide, protokol AI, presentasi AI |
+| `/ausbildung` | `ausbildung.*` | DE | Publik: Lernkarten (Leitner) + KI-Quiz, Berichtsheft + KI-Feedback, Termine, Glossar DE/ID. Data hanya di localStorage, backup JSON |
 | `/datenschutz` | `datenschutz.html`, `legal.css` | DE | **Perbarui bila ada layanan/fitur baru yang memproses data** |
 
 API (`api/`):
 - `chat.js`: chat publik. `SYSTEM_PROMPT` berisi data CV.
 - `studio.js`: tim AI. `STYLE_GUIDE` = "Gaya Video Yusril".
 - `werkstatt.js` dan `werkstatt-admin.js`: kiriman publik dan moderasinya.
+- `ausbildung.js`: AI Ausbildungsraum (quiz, cards, bericht, begriff), tidak menyimpan teks; batas 30/jam per IP (hash) bila Redis ada.
 - `projekt.js`: Projektraum, termasuk structured output untuk protokol dan presentasi.
 - `_store.js`: Redis lewat REST Upstash **atau** `REDIS_URL` (paket `redis`). Tanpa variabel database: memori untuk lokal, dan 503 di Vercel.
 

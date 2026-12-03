@@ -13,6 +13,7 @@ const { default: studioHandler } = await import("./api/studio.js");
 const { default: werkstattHandler } = await import("./api/werkstatt.js");
 const { default: werkstattAdminHandler } = await import("./api/werkstatt-admin.js");
 const { default: projektHandler } = await import("./api/projekt.js");
+const { default: ausbildungHandler } = await import("./api/ausbildung.js");
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
@@ -37,9 +38,10 @@ http
     if (url.pathname === "/api/werkstatt") return werkstattHandler(req, res);
     if (url.pathname === "/api/werkstatt-admin") return werkstattAdminHandler(req, res);
     if (url.pathname === "/api/projekt") return projektHandler(req, res);
+    if (url.pathname === "/api/ausbildung") return ausbildungHandler(req, res);
 
     let rel = url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname).slice(1);
-    if (["studio", "karten", "werkstatt", "projekt", "datenschutz"].includes(rel)) rel = rel + ".html"; // meniru cleanUrls di Vercel
+    if (["studio", "karten", "werkstatt", "projekt", "ausbildung", "datenschutz"].includes(rel)) rel = rel + ".html"; // meniru cleanUrls di Vercel
     const file = path.join(root, rel);
     if (!file.startsWith(root) || rel.startsWith("api/") || rel.startsWith(".")) {
       res.statusCode = 403;
