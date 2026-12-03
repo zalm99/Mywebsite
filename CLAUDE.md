@@ -18,7 +18,7 @@ Tanpa framework (HTML/CSS/JS biasa) + fungsi serverless Node di `api/`, di-host 
 | `/studio` | `studio.*` | ID | Pribadi: tim AI konten Instagram + moderasi Werkstatt |
 | `/projekt` | `projekt.*` | DE | Tim Frühlingsfest (Charlie, Silvia, Yusril, Aya): tugas, budget, ide, protokol AI, presentasi AI |
 | `/hep25` | `hep25.*`, `hep25-i18n.js`, `hep25-spiele.js` | DE/ID | Publik, tanpa nama pemilik: Lernkarten (Leitner) + KI-Quiz, Berichtsheft + KI-Feedback, Lern-Podcast (naskah AI, dibacakan `speechSynthesis`), Spiele (Bingo, Quiz-Duell, Tagesquiz), Termine, Glossar. Data hanya di localStorage (`hep25-v1`), backup JSON. Bahasa sendiri (`hep25-lang`), konten belajar tetap Jerman |
-| `/konten` | `konten.*` | ID | Pribadi (`STUDIO_PASSWORD`): "Kantor Konten" untuk akun IG **baru** audiens Indonesia (bukan akun pribadi). Tim AI: Manajer, Periset Ide, Produser, Analis, Monetisasi, Admin Komunitas. Link dari Studio |
+| `/konten` | `konten.*` | ID | Pribadi (`STUDIO_PASSWORD`): "Kantor Konten" untuk akun IG **baru** audiens Indonesia (bukan akun pribadi). Tim AI: Manajer, Periset Ide, Produser, Analis, Monetisasi, Admin Komunitas. Tab **Editor** (`konten-editor.js`) merakit Reels 1080×1920 (canvas + MediaRecorder, MP4 di Safari) atau PNG carousel 1080×1350 di browser, tanpa upload. Link dari Studio |
 | `/datenschutz` | `datenschutz.html`, `legal.css` | DE | **Perbarui bila ada layanan/fitur baru yang memproses data** |
 
 API (`api/`):
