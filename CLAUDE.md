@@ -54,7 +54,7 @@ API (`api/`):
 - **Tanpa CDN eksternal:** font Poppins (`/fonts/poppins.css`) dan Boxicons (`/vendor/boxicons/`) dihosting sendiri. Jangan tambahkan Google Fonts/unpkg (alasan DSGVO).
 - **Keamanan tampilan:** konten dari pengguna atau AI selalu dirender dengan `textContent`, bukan `innerHTML`. Pengecualian: teks terjemahan dari `i18n.js` sendiri.
 - **Impressum ditunda** sampai pemilik punya alamat. Drafnya ada di commit `354497b` (`impressum.html`). Saat dipasang kembali, tambahkan juga link di footer semua halaman.
-- `vercel.json` mematikan deploy Preview untuk branch `claude/website-claude-integration-sbstig`, dan `cleanUrls` mengaktifkan alamat tanpa `.html`.
+- `vercel.json` mematikan deploy Preview untuk branch `claude/website-claude-integration-sbstig`, `cleanUrls` mengaktifkan alamat tanpa `.html`, dan domain kedua `hep25-lernraum.vercel.app` (tanpa nama pemilik, untuk dibagikan ke kelas) mengalihkan `/` ke `/hep25`.
 - Biaya: pemilik tidak mau layanan berbayar tambahan. Tetap di paket gratis Vercel dan Redis.
 
 ## Development & tes

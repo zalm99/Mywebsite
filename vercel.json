@@ -5,5 +5,13 @@
       "claude/website-claude-integration-sbstig": false
     }
   },
-  "cleanUrls": true
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "hep25-lernraum.vercel.app" }],
+      "destination": "/hep25",
+      "permanent": false
+    }
+  ]
 }
