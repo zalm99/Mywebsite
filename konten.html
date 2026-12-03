@@ -50,6 +50,7 @@
                 <button type="button" role="tab" class="team-tab active" data-role="today" aria-selected="true"><i class='bx bx-sun'></i><span>Hari ini</span></button>
                 <button type="button" role="tab" class="team-tab" data-role="ideas" aria-selected="false"><i class='bx bx-bulb'></i><span>Ide</span></button>
                 <button type="button" role="tab" class="team-tab" data-role="queue" aria-selected="false"><i class='bx bx-movie-play'></i><span>Produksi</span><b class="badge" id="queue-badge" hidden></b></button>
+                <button type="button" role="tab" class="team-tab" data-role="editor" aria-selected="false"><i class='bx bx-cut'></i><span>Editor</span></button>
                 <button type="button" role="tab" class="team-tab" data-role="stats" aria-selected="false"><i class='bx bx-line-chart'></i><span>Performa</span></button>
                 <button type="button" role="tab" class="team-tab" data-role="money" aria-selected="false"><i class='bx bx-wallet'></i><span>Uang</span></button>
                 <button type="button" role="tab" class="team-tab" data-role="community" aria-selected="false"><i class='bx bx-message-rounded-dots'></i><span>Komunitas</span></button>
@@ -95,6 +96,48 @@
                     <button type="button" class="chip" data-filter="all">Semua</button>
                 </div>
                 <div class="pkg-list" id="queue-list"></div>
+            </section>
+
+            <!-- Editor video -->
+            <section class="studio-card role-panel" data-panel="editor" hidden>
+                <h2>✂️ Editor Video</h2>
+                <p class="muted">Editor merakit video Reels 9:16 atau slide carousel langsung dari paket konten: teks besar beranimasi, klip/fotomu, atau latar bergerak kalau tidak ada klip. Semua diproses di perangkat ini, tidak ada yang di-upload.</p>
+                <label class="ed-pick">Paket konten
+                    <select id="ed-package"></select>
+                </label>
+                <div id="ed-work" hidden>
+                    <div class="ed-layout">
+                        <div class="ed-left">
+                            <p class="muted small" id="ed-total"></p>
+                            <div class="ed-scenes" id="ed-scenes"></div>
+                            <div class="ed-options">
+                                <label>Warna latar
+                                    <select id="ed-palette">
+                                        <option value="senja">Senja (ungu–oranye)</option>
+                                        <option value="laut">Laut (teal–biru)</option>
+                                        <option value="malam">Malam (gelap)</option>
+                                        <option value="pastel">Pastel</option>
+                                    </select>
+                                </label>
+                                <label>Suara/musik sendiri (opsional)
+                                    <input type="file" id="ed-audio" accept="audio/*">
+                                </label>
+                                <label class="check"><input type="checkbox" id="ed-name" checked> Tampilkan nama akun</label>
+                            </div>
+                            <p class="muted small">Tips: lebih baik tambahkan <strong>audio tren</strong> di aplikasi Instagram saat posting. Audio dari Instagram bebas hak cipta dan membantu jangkauan.</p>
+                        </div>
+                        <div class="ed-right">
+                            <canvas id="ed-canvas" width="1080" height="1920" aria-label="Preview video"></canvas>
+                            <div class="studio-actions ed-actions">
+                                <button type="button" class="btn btn-outline" id="ed-preview">▶️ Putar preview</button>
+                                <button type="button" class="btn" id="ed-render"><i class='bx bx-video-recording'></i> Buat video</button>
+                                <button type="button" class="btn" id="ed-slides" hidden><i class='bx bx-images'></i> Buat gambar slide</button>
+                            </div>
+                            <p class="muted small" id="ed-status" role="status" aria-live="polite"></p>
+                        </div>
+                    </div>
+                    <div class="ed-result" id="ed-result" hidden></div>
+                </div>
             </section>
 
             <!-- Performa -->
@@ -179,5 +222,6 @@
         <p class="legal-links"><a href="/datenschutz">Datenschutz</a></p>
         <div class="toast" id="toast" role="status" aria-live="polite"></div>
         <script src="konten.js"></script>
+        <script src="konten-editor.js"></script>
     </body>
 </html>

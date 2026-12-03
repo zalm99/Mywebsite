@@ -172,6 +172,7 @@ function renderAll() {
     renderSaved('analysis-box', state.analysis);
     renderSaved('money-box', state.money);
     renderSettings();
+    if (window.refreshEditorPicker) window.refreshEditorPicker();
 }
 
 function renderIntro() {
@@ -358,6 +359,7 @@ function packageCard(item) {
     };
     addBtn('📋 Salin caption', 'btn-outline', () => copyText(captionText(item)));
     addBtn('📋 Salin semua', 'btn-outline', () => copyText(packageText(item)));
+    addBtn(item.format === 'carousel' ? '🖼️ Buat slide' : '✂️ Edit video', '', () => window.openEditor && window.openEditor(item));
     if (item.status === 'siap') addBtn('🎥 Sudah direkam', '', () => setStatus(item, 'direkam'));
     if (item.status !== 'posted') addBtn('✅ Sudah diposting', '', () => setStatus(item, 'posted'));
     if (item.status === 'posted') addBtn('↩️ Belum diposting', 'btn-ghost', () => setStatus(item, 'siap'));

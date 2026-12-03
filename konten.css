@@ -1,6 +1,6 @@
 /* Kantor Konten. Melanjutkan studio.css */
 .konten-tabs{
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(8, 1fr);
 }
 .small{ font-size: 1.35rem; }
 
@@ -189,6 +189,76 @@
     background: var(--accent-soft);
 }
 
+/* Editor video */
+.ed-pick{
+    display: block;
+    margin-top: 1.6rem;
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+.ed-layout{
+    display: grid;
+    grid-template-columns: 1fr 30rem;
+    gap: 2.4rem;
+    margin-top: 2rem;
+    align-items: start;
+}
+.ed-scenes{ display: flex; flex-direction: column; gap: 1rem; }
+.ed-scene{
+    padding: 1.2rem 1.4rem;
+    border-radius: 1.2rem;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+}
+.ed-scene textarea{ margin-top: 0.4rem !important; padding: 0.9rem 1.2rem !important; font-size: 1.45rem !important; background: var(--surface) !important; }
+.ed-num{ font-size: 1.25rem; font-weight: 700; color: var(--primary); }
+.ed-line{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.8rem;
+    margin-top: 0.8rem;
+}
+.ed-dur{ font-size: 1.35rem; color: var(--muted); }
+.ed-dur input{ width: 7rem !important; margin: 0 !important; padding: 0.6rem 0.8rem !important; }
+.ed-options{
+    display: grid;
+    gap: 1.2rem;
+    margin: 1.6rem 0 1rem;
+    font-size: 1.4rem;
+    font-weight: 600;
+}
+.ed-options input[type="file"]{ display: block; margin-top: 0.6rem; font-size: 1.35rem; max-width: 100%; }
+.ed-options .check{ display: flex; align-items: center; gap: 0.8rem; }
+.ed-options .check input{ width: 2rem; height: 2rem; accent-color: var(--primary); }
+.ed-right{ position: sticky; top: 9rem; }
+#ed-canvas{
+    display: block;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    border-radius: 1.6rem;
+    background: #000;
+    box-shadow: var(--shadow);
+}
+#ed-canvas.carousel{ aspect-ratio: 4 / 5; }
+.ed-actions .btn{ flex: 1 1 auto; justify-content: center; }
+.ed-actions .btn[hidden]{ display: none; }
+.ed-result{
+    margin-top: 2rem;
+    padding: 1.6rem;
+    border-radius: 1.4rem;
+    border: 1px dashed var(--primary);
+    background: var(--surface-2);
+}
+.ed-result[hidden]{ display: none; }
+.ed-result-video video{ display: block; width: 100%; max-width: 30rem; border-radius: 1.2rem; }
+.ed-result-grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 1rem;
+}
+.ed-result-grid img{ width: 100%; border-radius: 1rem; }
+
 /* Performa */
 .stats-table-wrap{
     overflow-x: auto;
@@ -224,6 +294,7 @@
 
 @media (max-width: 900px){
     .konten-tabs{ grid-template-columns: repeat(4, 1fr); }
+    .ed-layout{ grid-template-columns: 1fr 26rem; }
 }
 @media (max-width: 640px){
     .header-right .back-link{ display: none; }
@@ -233,6 +304,8 @@
     .kpi-row{ grid-template-columns: repeat(2, 1fr); }
     .idea-list{ grid-template-columns: 1fr; }
     .settings-grid{ grid-template-columns: 1fr; }
+    .ed-layout{ grid-template-columns: 1fr; }
+    .ed-right{ position: static; max-width: 30rem; margin: 0 auto; width: 100%; }
     .scene{ grid-template-columns: 1fr; gap: 0.2rem; }
     .pkg-body, .pkg summary{ padding-left: 1.4rem; padding-right: 1.4rem; }
 }
