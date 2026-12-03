@@ -17,7 +17,7 @@ Tanpa framework (HTML/CSS/JS biasa) + fungsi serverless Node di `api/`, di-host 
 | `/karten` | `karten.*` | DE | Cetak Bildkarten/Ampelkarten/Auftragskarte, data hanya di localStorage |
 | `/studio` | `studio.*` | ID | Pribadi: tim AI konten Instagram + moderasi Werkstatt |
 | `/projekt` | `projekt.*` | DE | Tim Frühlingsfest (Charlie, Silvia, Yusril, Aya): tugas, budget, ide, protokol AI, presentasi AI |
-| `/hep25` | `hep25.*`, `hep25-i18n.js` | DE/ID | Publik, tanpa nama pemilik: Lernkarten (Leitner) + KI-Quiz, Berichtsheft + KI-Feedback, Lern-Podcast (naskah AI, dibacakan `speechSynthesis`), Termine, Glossar. Data hanya di localStorage (`hep25-v1`), backup JSON. Bahasa sendiri (`hep25-lang`), konten belajar tetap Jerman |
+| `/hep25` | `hep25.*`, `hep25-i18n.js`, `hep25-spiele.js` | DE/ID | Publik, tanpa nama pemilik: Lernkarten (Leitner) + KI-Quiz, Berichtsheft + KI-Feedback, Lern-Podcast (naskah AI, dibacakan `speechSynthesis`), Spiele (Bingo, Quiz-Duell, Tagesquiz), Termine, Glossar. Data hanya di localStorage (`hep25-v1`), backup JSON. Bahasa sendiri (`hep25-lang`), konten belajar tetap Jerman |
 | `/datenschutz` | `datenschutz.html`, `legal.css` | DE | **Perbarui bila ada layanan/fitur baru yang memproses data** |
 
 API (`api/`):
@@ -26,6 +26,7 @@ API (`api/`):
 - `werkstatt.js` dan `werkstatt-admin.js`: kiriman publik dan moderasinya.
 - `hep25-materials.js`: arsip materi HEP25 (publik upload → moderasi di tab HEP25 Studio dengan `STUDIO_PASSWORD`). Teks di Redis (`hep25:mat:*`), file PDF/foto maks. 3 MB di **Vercel Blob** (`BLOB_READ_WRITE_TOKEN`, URL acak, baru publik setelah disetujui). Tanpa token: lokal pakai data URL, di Vercel upload file ditolak 503 (teks tetap jalan).
 - `hep25.js`: AI HEP25 (quiz, cards, bericht, begriff, podcast), tidak menyimpan teks; `materialId` memakai materi yang disetujui (teks/PDF/foto) sebagai sumber; `ui: "id"` membuat penjelasan & error berbahasa Indonesia; batas 30/jam per IP (hash) bila Redis ada; podcast memakai effort `medium` (sama seperti presentasi Projektraum, tanpa `maxDuration` khusus).
+- `hep25-spiele.js`: game HEP25 tanpa login (nama panggilan). Ruangan kode 4 huruf di Redis (`hep25:sp:*`, TTL 6 jam): Quiz-Duell (waktu soal dihitung dari `startAt` server, klien hanya polling saat lobby/jawaban keluar) dan Fachbegriff-Bingo (kartu dihitung ulang dari kode+pemain+ronde, server memeriksa baris). Tagesquiz: 10 soal per hari (zona Berlin) dibuat sekali oleh AI (`askQuiz` di `hep25.js`), cadangan dari bank istilah; disimpan `hep25:daily:<tanggal>:*` selama 3 hari. Bank istilah ada di `_hep25-begriffe.js` (definisi tidak boleh memuat istilahnya). Link undangan: `/hep25?spiel=KODE`.
 - `projekt.js`: Projektraum, termasuk structured output untuk protokol dan presentasi.
 - `_store.js`: Redis lewat REST Upstash **atau** `REDIS_URL` (paket `redis`). Tanpa variabel database: memori untuk lokal, dan 503 di Vercel.
 

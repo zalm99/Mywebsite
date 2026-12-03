@@ -48,7 +48,16 @@ function memGet(key) {
 function runMemory([cmd, key, ...args]) {
   switch (cmd.toUpperCase()) {
     case "GET": return memGet(key) ?? null;
-    case "SET": mem.set(key, args[0]); return "OK";
+    case "SET": {
+      // Mendukung opsi NX dan EX detik, seperti Redis
+      const opts = args.slice(1).map((x) => String(x).toUpperCase());
+      if (opts.includes("NX") && memGet(key) !== undefined) return null;
+      mem.set(key, args[0]);
+      const ex = opts.indexOf("EX");
+      if (ex !== -1) memExpiry.set(key, Date.now() + Number(args[ex + 2]) * 1000);
+      else memExpiry.delete(key);
+      return "OK";
+    }
     case "DEL": return mem.delete(key) ? 1 : 0;
     case "INCR": { const v = Number(memGet(key) || 0) + 1; mem.set(key, String(v)); return v; }
     case "EXPIRE": memExpiry.set(key, Date.now() + Number(args[0]) * 1000); return 1;
@@ -58,6 +67,8 @@ function runMemory([cmd, key, ...args]) {
     case "HINCRBY": { const h = memGet(key) || {}; h[args[0]] = (h[args[0]] || 0) + Number(args[1]); mem.set(key, h); return h[args[0]]; }
     case "HGETALL": { const h = memGet(key) || {}; return Object.entries(h).flat().map(String); }
     case "HSET": { const h = memGet(key) || {}; for (let i = 0; i + 1 < args.length; i += 2) h[args[i]] = args[i + 1]; mem.set(key, h); return 1; }
+    case "HSETNX": { const h = memGet(key) || {}; if (args[0] in h) return 0; h[args[0]] = args[1]; mem.set(key, h); return 1; }
+    case "HGET": { const h = memGet(key) || {}; return h[args[0]] ?? null; }
     case "HDEL": { const h = memGet(key) || {}; let n = 0; for (const f of args) { if (f in h) { delete h[f]; n++; } } mem.set(key, h); return n; }
     case "HLEN": { const h = memGet(key) || {}; return Object.keys(h).length; }
     case "LLEN": return (memGet(key) || []).length;

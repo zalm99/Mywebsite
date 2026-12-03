@@ -15,6 +15,7 @@ const { default: werkstattAdminHandler } = await import("./api/werkstatt-admin.j
 const { default: projektHandler } = await import("./api/projekt.js");
 const { default: hep25Handler } = await import("./api/hep25.js");
 const { default: hep25MaterialsHandler } = await import("./api/hep25-materials.js");
+const { default: hep25SpieleHandler } = await import("./api/hep25-spiele.js");
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
@@ -41,6 +42,7 @@ http
     if (url.pathname === "/api/projekt") return projektHandler(req, res);
     if (url.pathname === "/api/hep25") return hep25Handler(req, res);
     if (url.pathname === "/api/hep25-materials") return hep25MaterialsHandler(req, res);
+    if (url.pathname === "/api/hep25-spiele") return hep25SpieleHandler(req, res);
 
     let rel = url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname).slice(1);
     if (["studio", "karten", "werkstatt", "projekt", "hep25", "datenschutz"].includes(rel)) rel = rel + ".html"; // meniru cleanUrls di Vercel
