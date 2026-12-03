@@ -1045,15 +1045,21 @@ async function shrinkImage(file) {
         URL.revokeObjectURL(url);
     }
 }
-matForm.file.addEventListener('change', async () => {
+// Dua tombol terpisah: di iPad, filter campuran (PDF + foto) bisa menyembunyikan PDF di pemilih file
+const pdfInput = document.getElementById('mat-pdf');
+const photoInput = document.getElementById('mat-photo');
+async function handleFile(input) {
     preparedFile = null;
     matFileInfo.textContent = '';
-    const file = matForm.file.files[0];
+    const file = input.files[0];
     if (!file) return;
+    (input === pdfInput ? photoInput : pdfInput).value = '';
     try {
-        if (file.type === 'application/pdf') {
+        // Beberapa PDF dari aplikasi Files datang tanpa jenis file, jadi cek juga akhiran nama
+        if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
             if (file.size > MAX_UPLOAD) throw new Error(t('mat.tooBig'));
-            preparedFile = { name: file.name, type: file.type, data: await readAsDataUrl(file), size: file.size };
+            const data = (await readAsDataUrl(file)).replace(/^data:[^,]*,/, 'data:application/pdf;base64,');
+            preparedFile = { name: file.name, type: 'application/pdf', data, size: file.size };
             matFileInfo.textContent = t('mat.fileOk', { name: file.name, size: formatSize(file.size) });
         } else if (file.type.startsWith('image/') || /\.(heic|heif)$/i.test(file.name)) {
             const blob = await shrinkImage(file).catch(() => { throw new Error(t('mat.badType')); });
@@ -1065,10 +1071,12 @@ matForm.file.addEventListener('change', async () => {
             throw new Error(t('mat.badType'));
         }
     } catch (err) {
-        matForm.file.value = '';
+        input.value = '';
         matFileInfo.textContent = err.message;
     }
-});
+}
+pdfInput.addEventListener('change', () => handleFile(pdfInput));
+photoInput.addEventListener('change', () => handleFile(photoInput));
 
 document.getElementById('mat-open-upload').addEventListener('click', () => {
     fillTopicSelects();

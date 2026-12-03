@@ -746,6 +746,16 @@
     background: var(--surface-2);
 }
 .ws-form .consent span{ font-weight: 400; }
+.mat-file-field{ display: flex; flex-direction: column; gap: 0.8rem; }
+.mat-file-label{ font-size: 1.45rem; font-weight: 600; }
+.mat-file-buttons{ display: flex; flex-wrap: wrap; gap: 0.8rem; }
+.ws-form label.mat-pick{
+    flex-direction: row;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.4rem;
+    cursor: pointer;
+}
 
 /* ---------- Responsif ---------- */
 @media (max-width: 991px){

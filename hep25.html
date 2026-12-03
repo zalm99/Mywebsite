@@ -343,7 +343,13 @@
                 <label><span data-i18n="pod.topic">Thema</span><select name="topic" id="mat-topic"></select></label>
                 <label><span data-i18n="mat.fDesc">Kurzbeschreibung</span><textarea name="description" rows="2" maxlength="600" data-i18n-placeholder="mat.fDescPh" placeholder="Worum geht es? Aus welchem Unterricht?"></textarea></label>
                 <label><span data-i18n="mat.fText">Text (optional)</span><textarea name="text" rows="6" maxlength="20000" data-i18n-placeholder="mat.fTextPh" placeholder="Mitschrift oder Zusammenfassung hier einfügen."></textarea></label>
-                <label><span data-i18n="mat.fFile">Datei (optional): PDF oder Foto, max. 3 MB</span><input type="file" name="file" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/*"></label>
+                <div class="mat-file-field">
+                    <span class="mat-file-label" data-i18n="mat.fFile">Datei (optional): PDF oder Foto, max. 3 MB</span>
+                    <div class="mat-file-buttons">
+                        <label class="btn btn-outline btn-sm mat-pick"><i class='bx bxs-file-pdf'></i> <span data-i18n="mat.pickPdf">PDF wählen</span><input type="file" id="mat-pdf" accept=".pdf,application/pdf" hidden></label>
+                        <label class="btn btn-outline btn-sm mat-pick"><i class='bx bx-image'></i> <span data-i18n="mat.pickPhoto">Foto wählen</span><input type="file" id="mat-photo" accept="image/*" hidden></label>
+                    </div>
+                </div>
                 <p class="muted small" id="mat-file-info"></p>
                 <label><span data-i18n="mat.fName">Dein Name (optional)</span><input name="name" maxlength="40" data-i18n-placeholder="mat.fNamePh" placeholder="Vorname oder Spitzname"></label>
                 <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>

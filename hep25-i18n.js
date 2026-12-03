@@ -163,6 +163,8 @@ const HEP25_TR = {
     'mat.fText': { de: 'Text (optional)', id: 'Teks (opsional)' },
     'mat.fTextPh': { de: 'Mitschrift oder Zusammenfassung hier einfügen.', id: 'Tempel catatan atau ringkasan di sini.' },
     'mat.fFile': { de: 'Datei (optional): PDF oder Foto, max. 3 MB', id: 'File (opsional): PDF atau foto, maks. 3 MB' },
+    'mat.pickPdf': { de: 'PDF wählen', id: 'Pilih PDF' },
+    'mat.pickPhoto': { de: 'Foto wählen', id: 'Pilih foto' },
     'mat.fName': { de: 'Dein Name (optional)', id: 'Namamu (opsional)' },
     'mat.fNamePh': { de: 'Vorname oder Spitzname', id: 'Nama depan atau panggilan' },
     'mat.consent1': { de: 'Das Material enthält <strong>keine Namen, Fotos, Diagnosen oder Adressen von Klient*innen</strong>.', id: 'Materi ini <strong>tidak berisi nama, foto, diagnosis, atau alamat klien</strong>.' },
