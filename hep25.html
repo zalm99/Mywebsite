@@ -4,7 +4,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>HEP25 · Lernraum Heilerziehungspflege</title>
-        <meta name="description" content="HEP25: Lernraum für die Ausbildung zur Heilerziehungspflege mit Lernkarten, KI-Quiz, Berichtsheft, Terminen, Glossar und Lern-Podcast. Einträge bleiben im eigenen Browser.">
+        <meta name="description" content="HEP25: Lernraum für die Ausbildung zur Heilerziehungspflege mit Lernkarten, KI-Quiz, Berichtsheft, Terminen, Glossar, Lern-Podcast und Lernspielen. Einträge bleiben im eigenen Browser.">
         <link rel="stylesheet" href="/fonts/poppins.css">
         <link rel="stylesheet" href="/vendor/boxicons/css/boxicons.min.css">
         <link rel="stylesheet" href="style.css">
@@ -23,6 +23,7 @@
                 <a href="#material" data-i18n="nav.material">Material</a>
                 <a href="#bericht" data-i18n="nav.bericht">Berichtsheft</a>
                 <a href="#podcast" data-i18n="nav.podcast">Podcast</a>
+                <a href="#spiele" class="nav-spiele" data-i18n="nav.spiele">Spiele</a>
                 <a href="#termine" data-i18n="nav.termine">Termine</a>
                 <a href="#glossar" data-i18n="nav.glossar">Glossar</a>
             </nav>
@@ -283,8 +284,68 @@
             </div>
         </section>
 
+        <!-- Spiele -->
+        <section id="spiele" class="ws-section ws-alt">
+            <h2 class="heading" data-i18n="sp.title">Spiel<span>raum</span></h2>
+            <p class="section-lead" data-i18n="sp.lead">Zusammen lernen statt Langeweile: Alle spielen am eigenen Handy oder iPad. Raum erstellen, Code teilen, los geht's. Ohne Ton, also auch im Unterricht unauffällig.</p>
+
+            <div class="panel ab-wide sp-join">
+                <form class="ab-form sp-join-form" id="sp-join-form">
+                    <label><span data-i18n="sp.nick">Dein Spielname</span><input name="nick" id="sp-nick" maxlength="20" autocomplete="nickname" required data-i18n-placeholder="sp.nickPh" placeholder="z. B. Yusi"></label>
+                    <label><span data-i18n="sp.code">Raumcode</span><input name="code" class="sp-code-input" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD"></label>
+                    <button type="submit" class="btn btn-sm"><i class='bx bx-log-in'></i> <span data-i18n="sp.join">Beitreten</span></button>
+                    <button type="button" class="btn btn-outline btn-sm" id="sp-resume" hidden><i class='bx bx-revision'></i> <span></span></button>
+                </form>
+                <p class="form-status" id="sp-join-status" role="status" aria-live="polite"></p>
+            </div>
+
+            <div class="sp-grid">
+                <article class="panel sp-card">
+                    <div class="sp-card-icon" aria-hidden="true">🎯</div>
+                    <h3 data-i18n="sp.bingoTitle">Fachbegriff-Bingo</h3>
+                    <p class="muted" data-i18n="sp.bingoText">Für den Unterricht: Jede*r bekommt eine eigene Karte mit Fachbegriffen. Fällt ein Begriff, markieren. Wer zuerst eine Reihe voll hat, ruft leise Bingo und alle sehen es.</p>
+                    <form class="ab-form" id="sp-bingo-form">
+                        <label><span data-i18n="sp.terms">Begriffe</span><select name="cat" data-sp-cats data-custom="1"></select></label>
+                        <label class="sp-custom" hidden><span data-i18n="sp.customTerms">Eigene Begriffe (einer pro Zeile)</span><textarea name="terms" rows="5" maxlength="3000" data-i18n-placeholder="sp.customPh" placeholder="z. B. Begriffe aus der heutigen Stunde"></textarea></label>
+                        <label><span data-i18n="sp.size">Kartengröße</span><select name="size"><option value="4">4 × 4</option><option value="5">5 × 5</option></select></label>
+                        <button type="submit" class="btn btn-sm"><i class='bx bx-grid-alt'></i> <span data-i18n="sp.create">Raum erstellen</span></button>
+                        <p class="form-status" role="status" aria-live="polite"></p>
+                    </form>
+                </article>
+
+                <article class="panel sp-card">
+                    <div class="sp-card-icon" aria-hidden="true">⚡</div>
+                    <h3 data-i18n="sp.quizTitle">Quiz-Duell live</h3>
+                    <p class="muted" data-i18n="sp.quizText">Alle bekommen dieselbe Frage gleichzeitig. Wer schnell und richtig antwortet, bekommt mehr Punkte. Am Ende gibt es ein Siegertreppchen.</p>
+                    <form class="ab-form" id="sp-quiz-form">
+                        <label><span data-i18n="sp.questions">Fragen</span><select name="source" data-sp-cats data-ai="1"></select></label>
+                        <label class="sp-ai-topic" hidden><span data-i18n="pod.topic">Thema</span><input name="topic" maxlength="120" data-i18n-placeholder="sp.topicPh" placeholder="z. B. Epilepsie und Erste Hilfe"></label>
+                        <div class="mat-chip" data-mat-chip hidden><i class='bx bx-paperclip'></i> <span data-i18n="mat.using">Material:</span> <b></b><button type="button" class="mat-chip-x" data-mat-clear aria-label="Entfernen" data-i18n-aria="common.delete"><i class='bx bx-x'></i></button></div>
+                        <div class="row">
+                            <label><span data-i18n="learn.count">Anzahl</span><select name="count"><option>5</option><option selected>10</option><option>15</option></select></label>
+                            <label><span data-i18n="sp.time">Zeit pro Frage</span><select name="qTime"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="30">30 s</option></select></label>
+                        </div>
+                        <button type="submit" class="btn btn-sm"><i class='bx bx-bolt-circle'></i> <span data-i18n="sp.create">Raum erstellen</span></button>
+                        <p class="form-status" role="status" aria-live="polite"></p>
+                    </form>
+                </article>
+
+                <article class="panel sp-card" id="sp-daily-card">
+                    <div class="sp-card-icon" aria-hidden="true">📅</div>
+                    <h3 data-i18n="sp.dailyTitle">Tagesquiz</h3>
+                    <p class="muted" data-i18n="sp.dailyText">Jeden Tag 10 neue Fragen, für alle dieselben. Spiel, wann du willst, und vergleiche dich mit der Klasse.</p>
+                    <p class="sp-daily-topic" id="sp-daily-topic"></p>
+                    <p class="sp-streak" id="sp-streak" hidden></p>
+                    <button type="button" class="btn btn-sm" id="sp-daily-open"><i class='bx bx-calendar-star'></i> <span></span></button>
+                    <h4 class="sp-mini-head" data-i18n="sp.todayBest">Heute vorne</h4>
+                    <ol class="sp-mini-board" id="sp-daily-mini"></ol>
+                </article>
+            </div>
+            <p class="muted small sp-note" data-i18n="sp.note">Nur Spielnamen, keine echten Namen nötig. Räume werden nach 6 Stunden gelöscht, das Tagesquiz nach 3 Tagen. <a href="/datenschutz#hep25-spiele">Datenschutz</a></p>
+        </section>
+
         <!-- Termine & Aufgaben -->
-        <section id="termine" class="ws-section ws-alt">
+        <section id="termine" class="ws-section">
             <h2 class="heading" data-i18n="ev.title">Termine &amp; <span>Aufgaben</span></h2>
             <p class="section-lead" data-i18n="ev.lead">Schulblöcke, Praxiseinsätze, Abgaben und Prüfungen im Blick behalten.</p>
             <div class="panel ab-wide">
@@ -313,7 +374,7 @@
         </section>
 
         <!-- Glossar -->
-        <section id="glossar" class="ws-section">
+        <section id="glossar" class="ws-section ws-alt">
             <h2 class="heading" data-i18n="gl.title">Fach<span>begriffe</span></h2>
             <p class="section-lead" data-i18n="gl.lead">Wichtige Begriffe der Heilerziehungspflege, kurz erklärt, mit Übersetzung ins Indonesische. Fehlt ein Begriff? Die KI erklärt ihn dir.</p>
             <div class="panel ab-wide">
@@ -328,7 +389,7 @@
         </section>
 
         <footer class="footer">
-            <p class="ws-footer-note" data-i18n="footer.note">Alle Einträge bleiben in deinem Browser. Nur für KI-Funktionen wird der jeweilige Text an Anthropic gesendet und nicht gespeichert. KI-Antworten können Fehler enthalten: Bitte mit Unterrichtsunterlagen vergleichen.</p>
+            <p class="ws-footer-note" data-i18n="footer.note">Deine Einträge bleiben in deinem Browser. Ausnahmen: Texte für KI-Funktionen gehen an Anthropic und werden nicht gespeichert; hochgeladenes Material und Spielstände (Spielname, Punkte) liegen auf dem Server, Spiele werden automatisch gelöscht. KI-Antworten können Fehler enthalten: Bitte mit Unterrichtsunterlagen vergleichen.</p>
             <p class="copyright">© HEP25 · <a href="/werkstatt">Praxis-Werkstatt</a> · <a href="/datenschutz">Datenschutz</a></p>
         </footer>
 
@@ -390,9 +451,22 @@
             </form>
         </dialog>
 
+        <!-- Spielbühne (Vollbild) -->
+        <div class="sp-stage" id="sp-stage" hidden role="dialog" aria-modal="true" aria-labelledby="sp-stage-title">
+            <div class="sp-top">
+                <span class="sp-badge" id="sp-badge"><span data-i18n="sp.codeShort">Code</span> <b id="sp-code"></b></span>
+                <span class="sp-stage-title" id="sp-stage-title"></span>
+                <span class="sp-pcount" id="sp-pcount" hidden><i class='bx bx-group'></i> <b></b></span>
+                <button type="button" class="icon-btn" id="sp-share" aria-label="Link teilen" data-i18n-aria="sp.share"><i class='bx bx-share-alt'></i></button>
+                <button type="button" class="icon-btn" id="sp-close" aria-label="Schließen" data-i18n-aria="common.close"><i class='bx bx-x'></i></button>
+            </div>
+            <div class="sp-body" id="sp-body"></div>
+        </div>
+
         <button type="button" class="to-top" id="to-top" aria-label="Nach oben"><i class='bx bx-up-arrow-alt'></i></button>
         <div class="toast" id="toast" role="status" aria-live="polite"></div>
         <script src="hep25-i18n.js"></script>
         <script src="hep25.js"></script>
+        <script src="hep25-spiele.js"></script>
     </body>
 </html>

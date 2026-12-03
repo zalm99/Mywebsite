@@ -223,6 +223,30 @@ async function ask({ system, user, schema, maxTokens, ui, effort = "low" }) {
   }
 }
 
+function quizSystem(count, ui, extra = "") {
+  return `${BASE_RULES}
+Erstelle genau ${count} Multiple-Choice-Fragen zur Prüfungsvorbereitung. Jede Frage hat genau 4 Antwortoptionen, davon genau eine richtig. "correct" ist der Index (0–3) der richtigen Option; verteile die richtige Antwort zufällig auf die Positionen. Die Falschantworten sollen plausibel sein. Fragen und Antwortoptionen auf Deutsch (Prüfungssprache). "explanation" erklärt in 1–3 Sätzen, warum die Antwort richtig ist. Sprache von "explanation": ${ui === "id" ? "Indonesisch (Bahasa Indonesia), Fachbegriffe auf Deutsch" : "Deutsch"}. Mische Wissens-, Verständnis- und Praxisfragen (kurze Fallbeispiele mit Kürzeln statt Namen).
+Wenn Notizen mitgeschickt werden, stütze dich vor allem darauf.${extra ? "\n" + extra : ""}`;
+}
+function cleanQuestions(data) {
+  return (data.questions || [])
+    .map((q) => ({
+      question: str(q.question, 500),
+      options: strList(q.options, 4, 300),
+      correct: Number(q.correct),
+      explanation: str(q.explanation, 800),
+    }))
+    .filter((q) => q.question && q.options.length === 4 && q.correct >= 0 && q.correct <= 3);
+}
+
+// Untuk Tagesquiz di /api/hep25-spiele: soal hari ini tentang satu tema (tanpa batas per IP, hanya sekali sehari)
+export async function askQuiz({ topic, count }) {
+  const system = quizSystem(count, "de", "Die Fragen sind für ein tägliches Klassen-Quiz auf dem Handy: abwechslungsreich, eindeutig, mittlerer Schwierigkeitsgrad. Fragen höchstens 30 Wörter, Antwortoptionen höchstens 12 Wörter.");
+  const { data, error } = await ask({ system, user: `Thema: ${topic}`, schema: QUIZ_SCHEMA, maxTokens: 6000, ui: "de" });
+  if (error) throw new Error(error);
+  return cleanQuestions(data);
+}
+
 const str = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const strList = (v, n, max) => (Array.isArray(v) ? v.map((x) => str(x, max)).filter(Boolean).slice(0, n) : []);
 
@@ -252,26 +276,14 @@ export default async function handler(req, res) {
       const isQuiz = body.action === "quiz";
       const count = countOf(body.count, 3, isQuiz ? 10 : 15, isQuiz ? 5 : 8);
       const system = isQuiz
-        ? `${BASE_RULES}
-Erstelle genau ${count} Multiple-Choice-Fragen zur Prüfungsvorbereitung. Jede Frage hat genau 4 Antwortoptionen, davon genau eine richtig. "correct" ist der Index (0–3) der richtigen Option; verteile die richtige Antwort zufällig auf die Positionen. Die Falschantworten sollen plausibel sein. Fragen und Antwortoptionen auf Deutsch (Prüfungssprache). "explanation" erklärt in 1–3 Sätzen, warum die Antwort richtig ist. Sprache von "explanation": ${ui === "id" ? "Indonesisch (Bahasa Indonesia), Fachbegriffe auf Deutsch" : "Deutsch"}. Mische Wissens-, Verständnis- und Praxisfragen (kurze Fallbeispiele mit Kürzeln statt Namen).
-Wenn Notizen mitgeschickt werden, stütze dich vor allem darauf.`
+        ? quizSystem(count, ui)
         : `${BASE_RULES}
 Erstelle genau ${count} Lernkarten auf Deutsch (Prüfungssprache). "front" ist eine kurze Frage oder ein Begriff, "back" eine knappe, korrekte Antwort (höchstens 3 Sätze). Wenn Notizen mitgeschickt werden, stütze dich vor allem darauf.`;
       const mat = await withMaterial(`Thema: ${topic || "(siehe Material/Notizen)"}${notes ? `\n\nMeine Notizen:\n${notes}` : ""}`, body.materialId);
       if (mat.error) return sendJson(res, 404, { error: msg(ui, "material") });
       const { data, error } = await ask({ system, user: mat.content, schema: isQuiz ? QUIZ_SCHEMA : CARDS_SCHEMA, maxTokens: 6000, ui });
       if (error) return sendJson(res, 502, { error });
-      if (isQuiz) {
-        const questions = (data.questions || [])
-          .map((q) => ({
-            question: str(q.question, 500),
-            options: strList(q.options, 4, 300),
-            correct: Number(q.correct),
-            explanation: str(q.explanation, 800),
-          }))
-          .filter((q) => q.question && q.options.length === 4 && q.correct >= 0 && q.correct <= 3);
-        return sendJson(res, 200, { questions });
-      }
+      if (isQuiz) return sendJson(res, 200, { questions: cleanQuestions(data) });
       const cards = (data.cards || [])
         .map((c) => ({ front: str(c.front, 300), back: str(c.back, 800) }))
         .filter((c) => c.front && c.back);
