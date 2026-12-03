@@ -1,6 +1,6 @@
-// Ausbildungsraum (Deutsch): Lernkarten & Quiz, Berichtsheft, Termine, Glossar.
+// HEP25 (DE/ID): Lernkarten & Quiz, Berichtsheft, Lern-Podcast, Termine, Glossar.
 // Semua isian hanya disimpan di localStorage browser ini. Server hanya dipakai untuk fitur AI
-// (/api/ausbildung) dan tidak menyimpan teks apa pun.
+// (/api/hep25) dan tidak menyimpan teks apa pun. Teks antarmuka ada di hep25-i18n.js.
 const root = document.documentElement;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -12,9 +12,10 @@ const STARTER_CARDS = [
     ['Kommunikation', 'Nenne drei Hilfsmittel der Unterstützten Kommunikation.', 'Zum Beispiel Gebärden, Bildkarten bzw. Symboltafeln und elektronische Sprachausgabegeräte (Talker).'],
     ['Pädagogik & Methoden', 'Wofür steht SMART bei Zielen?', 'Spezifisch, messbar, attraktiv bzw. akzeptiert, realistisch, terminiert.'],
 ];
-const KIND_LABELS = { tagesbericht: 'Tagesbericht', wochenbericht: 'Wochenbericht', reflexion: 'Reflexion', beobachtung: 'Beobachtung' };
-const EVENT_TYPES = { abgabe: '📄 Abgabe', pruefung: '🎓 Prüfung', schule: '🏫 Schule', praxis: '🤝 Praxis', sonstiges: '📌 Sonstiges' };
+const KINDS = ['tagesbericht', 'wochenbericht', 'reflexion', 'beobachtung'];
+const EVENT_TYPES = ['abgabe', 'pruefung', 'schule', 'praxis', 'sonstiges'];
 const LEITNER_DAYS = [0, 1, 3, 7, 16, 35]; // Abstand je Box (1–5)
+const POD_LANGS = { de: 'pod.langDe', id: 'pod.langId', mix: 'pod.langMix' };
 
 // Glossar-Grundbestand (allgemeines Fachwissen, ohne Bezug zu realen Personen)
 const GLOSSAR_BASE = [
@@ -41,7 +42,7 @@ const GLOSSAR_BASE = [
 ].map(([term, definition, example, indonesian, related]) => ({ term, definition, example, indonesian, related }));
 
 // ===== Speicher =====
-const STORE_KEY = 'ausbildung-v1';
+const STORE_KEY = 'hep25-v1';
 function blank() {
     return {
         version: 1,
@@ -51,6 +52,7 @@ function blank() {
         reports: [],
         events: [],
         glossary: [],
+        podcasts: [],
     };
 }
 function normalize(d) {
@@ -60,11 +62,12 @@ function normalize(d) {
     return {
         version: 1,
         settings: { ...b.settings, ...(d.settings || {}) },
-        topics: Array.isArray(d.topics) && d.topics.length ? d.topics.filter(t => typeof t === 'string').slice(0, 30) : b.topics,
+        topics: Array.isArray(d.topics) && d.topics.length ? d.topics.filter(x => typeof x === 'string').slice(0, 30) : b.topics,
         cards: arr(d.cards),
         reports: arr(d.reports),
         events: arr(d.events),
         glossary: arr(d.glossary),
+        podcasts: arr(d.podcasts).filter(p => Array.isArray(p.lines)),
     };
 }
 function loadData() {
@@ -79,7 +82,7 @@ function loadData() {
 let data;
 function save() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
-    catch (e) { showToast('Speicher voll. Bitte ein Backup speichern und alte Einträge löschen.'); }
+    catch (e) { showToast(t('storage.full')); }
     renderStats();
 }
 
@@ -89,6 +92,16 @@ function el(tag, className, text) {
     if (className) node.className = className;
     if (text !== undefined) node.textContent = text;
     return node;
+}
+function iconButton(icon, label, onClick, className = 'icon-btn') {
+    const b = el('button', className);
+    b.type = 'button';
+    b.setAttribute('aria-label', label);
+    b.title = label;
+    const i = el('i', 'bx ' + icon);
+    b.appendChild(i);
+    b.addEventListener('click', onClick);
+    return b;
 }
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 function isoDate(d) {
@@ -106,7 +119,7 @@ function daysBetween(a, b) {
 }
 function formatDate(iso, opts = { day: '2-digit', month: '2-digit', year: 'numeric' }) {
     if (!iso) return '';
-    return new Date(iso + 'T12:00:00').toLocaleDateString('de-DE', opts);
+    return new Date(iso + 'T12:00:00').toLocaleDateString(hepLang === 'id' ? 'id-ID' : 'de-DE', opts);
 }
 function newCard(topic, front, back) {
     return { id: uid(), topic, front, back, box: 1, due: today(), createdAt: new Date().toISOString() };
@@ -124,23 +137,40 @@ function setStatus(node, text, kind = '') {
     node.className = 'form-status' + (kind ? ' ' + kind : '');
     node.textContent = text;
 }
+function scrollToEl(node, block = 'start') {
+    node.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block });
+}
 
 async function ai(payload) {
-    const res = await fetch('/api/ausbildung', {
+    const res = await fetch('/api/hep25', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...payload, ui: hepLang }),
     });
     let json = {};
     try { json = await res.json(); } catch (e) { /* abaikan */ }
-    if (!res.ok || json.error) throw new Error(json.error || 'Die KI ist gerade nicht erreichbar.');
+    if (!res.ok || json.error) throw new Error(json.error || t('common.aiDown'));
     return json;
+}
+
+function printPages(title, blocks) {
+    document.querySelector('.print-only')?.remove();
+    const wrap = el('div', 'print-only');
+    wrap.appendChild(el('h1', '', title));
+    blocks.forEach(([heading, text]) => {
+        const art = el('article');
+        if (heading) art.appendChild(el('h2', '', heading));
+        art.appendChild(el('p', '', text));
+        wrap.appendChild(art);
+    });
+    document.body.appendChild(wrap);
+    window.print();
 }
 
 // ===== Übersicht =====
 function renderStats() {
-    const t = today();
-    document.getElementById('stat-due').textContent = data.cards.filter(c => c.due <= t).length;
+    const today_ = today();
+    document.getElementById('stat-due').textContent = data.cards.filter(c => c.due <= today_).length;
 
     const now = new Date();
     const monday = new Date(now);
@@ -151,23 +181,23 @@ function renderStats() {
 
     const open = data.events.filter(e => !e.done);
     document.getElementById('stat-open').textContent = open.length;
-    const next = open.filter(e => e.date >= t).sort((a, b) => a.date.localeCompare(b.date))[0];
+    const next = open.filter(e => e.date >= today_).sort((a, b) => a.date.localeCompare(b.date))[0];
     document.getElementById('stat-next').textContent = next
         ? `${formatDate(next.date, { day: '2-digit', month: 'short' })} · ${next.title}`
-        : 'Nichts geplant';
+        : t('dash.nothing');
 
     const { start, end } = data.settings;
     const total = Math.max(1, daysBetween(start, end));
-    const done = Math.min(total, Math.max(0, daysBetween(start, t)));
+    const done = Math.min(total, Math.max(0, daysBetween(start, today_)));
     const pct = Math.round((done / total) * 100);
     const years = Math.max(1, Math.round(total / 365));
     const year = Math.min(years, Math.floor(done / 365) + 1);
     document.getElementById('progress-bar').style.width = pct + '%';
-    document.getElementById('progress-text').textContent = t < start
-        ? `Beginn am ${formatDate(start)}`
-        : t > end
-            ? `Geschafft! Ende am ${formatDate(end)} 🎉`
-            : `Jahr ${year} von ${years} · ${pct} % · noch ${total - done} Tage bis ${formatDate(end)}`;
+    document.getElementById('progress-text').textContent = today_ < start
+        ? t('dash.before', { date: formatDate(start) })
+        : today_ > end
+            ? t('dash.after', { date: formatDate(end) })
+            : t('dash.running', { year, years, pct, days: total - done, date: formatDate(end) });
 }
 
 const dlgDates = document.getElementById('dlg-dates');
@@ -180,7 +210,7 @@ document.getElementById('edit-dates').addEventListener('click', () => {
 datesForm.addEventListener('submit', e => {
     if (datesForm.end.value <= datesForm.start.value) {
         e.preventDefault();
-        showToast('Das Ende muss nach dem Beginn liegen.');
+        showToast(t('dates.invalid'));
         return;
     }
     data.settings.start = datesForm.start.value;
@@ -195,12 +225,12 @@ document.getElementById('backup-save').addEventListener('click', () => {
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const a = el('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `ausbildungsraum-backup-${today()}.json`;
+    a.download = `hep25-backup-${today()}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    showToast('Backup gespeichert.');
+    showToast(t('backup.saved'));
 });
 const backupFile = document.getElementById('backup-file');
 document.getElementById('backup-load').addEventListener('click', () => backupFile.click());
@@ -211,13 +241,13 @@ backupFile.addEventListener('change', async () => {
     try {
         const parsed = JSON.parse(await file.text());
         if (!parsed || parsed.version !== 1) throw new Error();
-        if (!confirm('Backup laden? Die aktuellen Einträge in diesem Browser werden ersetzt.')) return;
+        if (!confirm(t('backup.confirm'))) return;
         data = normalize(parsed);
         save();
         renderAll();
-        showToast('Backup geladen.');
+        showToast(t('backup.loaded'));
     } catch (e) {
-        showToast('Diese Datei ist kein gültiges Backup.');
+        showToast(t('backup.invalid'));
     }
 });
 
@@ -236,12 +266,12 @@ const flashEmpty = document.getElementById('flash-empty');
 
 function renderTopics() {
     topicsBox.textContent = '';
-    const t = today();
+    const today_ = today();
     data.topics.forEach(topic => {
         const btn = el('button', 'topic' + (topic === currentTopic ? ' active' : ''));
         btn.type = 'button';
         btn.appendChild(el('span', '', topic));
-        const due = data.cards.filter(c => c.topic === topic && c.due <= t).length;
+        const due = data.cards.filter(c => c.topic === topic && c.due <= today_).length;
         if (due) btn.appendChild(el('span', 'badge', String(due)));
         btn.setAttribute('aria-pressed', topic === currentTopic ? 'true' : 'false');
         btn.addEventListener('click', () => { currentTopic = topic; renderLearn(); });
@@ -249,9 +279,10 @@ function renderTopics() {
     });
     const add = el('button', 'topic topic-add');
     add.type = 'button';
-    add.innerHTML = "<i class='bx bx-plus'></i> Thema";
+    add.appendChild(el('i', 'bx bx-plus'));
+    add.appendChild(document.createTextNode(' ' + t('learn.newTopic')));
     add.addEventListener('click', () => {
-        const name = (prompt('Name des neuen Themas (z. B. ein Lernfeld):') || '').trim().slice(0, 60);
+        const name = (prompt(t('learn.newTopicPrompt')) || '').trim().slice(0, 60);
         if (!name) return;
         if (!data.topics.includes(name)) data.topics.push(name);
         currentTopic = name;
@@ -262,29 +293,27 @@ function renderTopics() {
 }
 
 function buildQueue() {
-    const t = today();
+    const today_ = today();
     queue = data.cards
-        .filter(c => c.topic === currentTopic && c.due <= t)
+        .filter(c => c.topic === currentTopic && c.due <= today_)
         .sort((a, b) => a.box - b.box || a.due.localeCompare(b.due));
 }
 
 function showCard(animate) {
     const card = queue[0];
     const total = data.cards.filter(c => c.topic === currentTopic).length;
-    document.getElementById('deck-info').textContent = `${queue.length} fällig · ${total} Karten`;
+    document.getElementById('deck-info').textContent = t('learn.deckInfo', { due: queue.length, total });
     if (!card) {
         flashBox.hidden = true;
         flashEmpty.hidden = false;
-        document.getElementById('flash-empty-text').textContent = total
-            ? 'Alles wiederholt! Die nächsten Karten sind später wieder fällig.'
-            : 'Noch keine Karten in diesem Thema. Füge welche hinzu oder lass die KI welche erstellen.';
+        document.getElementById('flash-empty-text').textContent = total ? t('learn.allDone') : t('learn.noCards');
         return;
     }
     flashBox.hidden = false;
     flashEmpty.hidden = true;
-    flashSide.textContent = showingBack ? `Antwort · Box ${card.box}` : `Frage · Box ${card.box}`;
+    flashSide.textContent = `${showingBack ? t('learn.answer') : t('learn.question')} · Box ${card.box}`;
     flashText.textContent = showingBack ? card.back : card.front;
-    flashHint.textContent = showingBack ? 'Wusstest du es?' : 'Tippen zum Umdrehen';
+    flashHint.textContent = showingBack ? t('learn.didYouKnow') : t('learn.tapFlip');
     flashCard.classList.toggle('back', showingBack);
     flashActions.hidden = !showingBack;
     if (animate && !reduceMotion) {
@@ -329,29 +358,25 @@ function renderCardList() {
         body.appendChild(el('span', '', card.front));
         body.appendChild(el('small', '', card.back));
         li.appendChild(body);
-        li.appendChild(el('span', 'box-pill', `Box ${card.box} · ${card.due <= today() ? 'fällig' : formatDate(card.due, { day: '2-digit', month: '2-digit' })}`));
-        const del = el('button', 'icon-btn');
-        del.type = 'button';
-        del.setAttribute('aria-label', 'Karte löschen');
-        del.innerHTML = "<i class='bx bx-trash'></i>";
-        del.addEventListener('click', () => {
-            if (!confirm('Diese Karte löschen?')) return;
+        li.appendChild(el('span', 'box-pill', `Box ${card.box} · ${card.due <= today() ? t('learn.dueShort') : formatDate(card.due, { day: '2-digit', month: '2-digit' })}`));
+        li.appendChild(iconButton('bx-trash', t('common.delete'), () => {
+            if (!confirm(t('learn.deleteCard'))) return;
             data.cards = data.cards.filter(c => c.id !== card.id);
             save();
             renderLearn();
-        });
-        li.appendChild(del);
+        }));
         list.appendChild(li);
     });
     if (currentTopic !== DEFAULT_TOPICS[0]) {
         const li = el('li');
         const btn = el('button', 'link-btn');
         btn.type = 'button';
-        btn.innerHTML = "<i class='bx bx-trash'></i> Thema mit allen Karten entfernen";
+        btn.appendChild(el('i', 'bx bx-trash'));
+        btn.appendChild(document.createTextNode(' ' + t('learn.deleteTopic')));
         btn.addEventListener('click', () => {
-            if (!confirm(`Thema „${currentTopic}“ und ${cards.length} Karten löschen?`)) return;
+            if (!confirm(t('learn.deleteTopicConfirm', { topic: currentTopic, n: cards.length }))) return;
             data.cards = data.cards.filter(c => c.topic !== currentTopic);
-            data.topics = data.topics.filter(t => t !== currentTopic);
+            data.topics = data.topics.filter(x => x !== currentTopic);
             currentTopic = data.topics[0];
             save();
             renderLearn();
@@ -380,7 +405,7 @@ document.getElementById('card-form').addEventListener('submit', e => {
     save();
     f.reset();
     renderLearn();
-    showToast('Karte gespeichert.');
+    showToast(t('learn.saved'));
 });
 
 // ===== KI: Lernkarten & Quiz =====
@@ -392,20 +417,20 @@ aiForm.addEventListener('submit', async e => {
     const mode = e.submitter?.dataset.mode || 'cards';
     const buttons = aiForm.querySelectorAll('button');
     buttons.forEach(b => (b.disabled = true));
-    setStatus(aiStatus, mode === 'quiz' ? 'Die KI erstellt dein Quiz …' : 'Die KI erstellt Lernkarten …', 'busy');
+    setStatus(aiStatus, mode === 'quiz' ? t('learn.busyQuiz') : t('learn.busyCards'), 'busy');
     try {
         const topic = currentTopic === 'Allgemein' ? 'Heilerziehungspflege allgemein' : currentTopic;
         const res = await ai({ action: mode, topic, notes: aiForm.notes.value, count: Number(aiForm.count.value) });
         if (mode === 'quiz') {
-            if (!res.questions?.length) throw new Error('Keine Fragen erhalten. Bitte erneut versuchen.');
+            if (!res.questions?.length) throw new Error(t('learn.noQuestions'));
             setStatus(aiStatus, '');
             renderQuiz(res.questions);
         } else {
-            if (!res.cards?.length) throw new Error('Keine Karten erhalten. Bitte erneut versuchen.');
+            if (!res.cards?.length) throw new Error(t('learn.noCardsAi'));
             res.cards.forEach(c => data.cards.push(newCard(currentTopic, c.front, c.back)));
             save();
             renderLearn();
-            setStatus(aiStatus, `${res.cards.length === 1 ? '1 neue Karte' : res.cards.length + ' neue Karten'} in „${currentTopic}“ gespeichert.`, 'success');
+            setStatus(aiStatus, t('learn.cardsCreated', { n: res.cards.length, topic: currentTopic }), 'success');
         }
     } catch (err) {
         setStatus(aiStatus, err.message, 'error');
@@ -415,17 +440,18 @@ aiForm.addEventListener('submit', async e => {
 });
 
 const quizBox = document.getElementById('quiz');
+function updateQuizScore() {
+    if (!lastQuiz) return;
+    const { questions, answers } = lastQuiz;
+    const answered = answers.filter(a => a !== undefined).length;
+    const right = answers.filter((a, i) => a === questions[i].correct).length;
+    document.getElementById('quiz-score').textContent = t('quiz.score', { right, answered }) + (answered === questions.length && right === answered ? ' 🎉' : '');
+}
 function renderQuiz(questions) {
     lastQuiz = { topic: currentTopic, questions, answers: [] };
     document.getElementById('quiz-topic').textContent = currentTopic;
     const list = document.getElementById('quiz-list');
     list.textContent = '';
-    const score = document.getElementById('quiz-score');
-    const updateScore = () => {
-        const answered = lastQuiz.answers.filter(a => a !== undefined).length;
-        const right = lastQuiz.answers.filter((a, i) => a === questions[i].correct).length;
-        score.textContent = `${right} / ${answered} richtig` + (answered === questions.length ? (right === questions.length ? ' 🎉' : '') : '');
-    };
     questions.forEach((q, qi) => {
         const li = el('li');
         li.appendChild(el('p', 'quiz-q', q.question));
@@ -440,8 +466,8 @@ function renderQuiz(questions) {
                     if (xi === q.correct) x.classList.add('right');
                     else if (xi === oi) x.classList.add('wrong');
                 });
-                li.appendChild(el('p', 'quiz-expl', (oi === q.correct ? '✅ Richtig! ' : '❌ Leider falsch. ') + q.explanation));
-                updateScore();
+                li.appendChild(el('p', 'quiz-expl', (oi === q.correct ? t('quiz.right') : t('quiz.wrong')) + q.explanation));
+                updateQuizScore();
             });
             opts.appendChild(b);
             return b;
@@ -449,20 +475,20 @@ function renderQuiz(questions) {
         li.appendChild(opts);
         list.appendChild(li);
     });
-    updateScore();
+    updateQuizScore();
     quizBox.hidden = false;
-    quizBox.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    scrollToEl(quizBox);
 }
 document.getElementById('quiz-close').addEventListener('click', () => { quizBox.hidden = true; });
 document.getElementById('quiz-to-cards').addEventListener('click', () => {
     if (!lastQuiz) return;
     const wrong = lastQuiz.questions.filter((q, i) => lastQuiz.answers[i] !== undefined && lastQuiz.answers[i] !== q.correct);
-    if (!wrong.length) return showToast('Keine falschen Antworten. Super! 🎉');
+    if (!wrong.length) return showToast(t('quiz.noWrong'));
     if (!data.topics.includes(lastQuiz.topic)) data.topics.push(lastQuiz.topic);
     wrong.forEach(q => data.cards.push(newCard(lastQuiz.topic, q.question, `${q.options[q.correct]}\n\n${q.explanation}`)));
     save();
     renderLearn();
-    showToast(wrong.length === 1 ? '1 Karte gespeichert.' : `${wrong.length} Karten gespeichert.`);
+    showToast(t('quiz.savedCards', { n: wrong.length }));
 });
 
 // ===== Berichtsheft =====
@@ -482,8 +508,7 @@ function resetReportForm() {
     renderReports();
 }
 function updateCount() {
-    const n = reportForm.text.value.length;
-    reportCount.textContent = `${n} Zeichen`;
+    reportCount.textContent = t('report.chars', { n: reportForm.text.value.length });
 }
 reportForm.text.addEventListener('input', updateCount);
 document.getElementById('report-new').addEventListener('click', resetReportForm);
@@ -494,8 +519,8 @@ reportForm.addEventListener('submit', e => {
     const entry = {
         id: f.id.value || uid(),
         date: f.date.value || today(),
-        kind: KIND_LABELS[f.kind.value] ? f.kind.value : 'tagesbericht',
-        place: f.place.value,
+        kind: KINDS.includes(f.kind.value) ? f.kind.value : 'tagesbericht',
+        place: f.place.value === 'Schule' ? 'Schule' : 'Praxis',
         title: f.title.value.trim(),
         text: f.text.value.trim(),
         updatedAt: new Date().toISOString(),
@@ -507,18 +532,16 @@ reportForm.addEventListener('submit', e => {
     f.id.value = entry.id;
     save();
     renderReports();
-    setStatus(reportStatus, 'Gespeichert ✓', 'success');
+    setStatus(reportStatus, t('report.saved'), 'success');
 });
 
 document.getElementById('report-ai').addEventListener('click', async e => {
     const btn = e.currentTarget;
     const text = reportForm.text.value.trim();
-    if (text.length < 30) return setStatus(reportStatus, 'Bitte schreibe zuerst etwas mehr Text.', 'error');
-    if (!reportForm.noClientData.checked) {
-        return setStatus(reportStatus, 'Bitte bestätige zuerst, dass keine Namen oder Daten von Klient*innen enthalten sind.', 'error');
-    }
+    if (text.length < 30) return setStatus(reportStatus, t('report.more'), 'error');
+    if (!reportForm.noClientData.checked) return setStatus(reportStatus, t('report.needConsent'), 'error');
     btn.disabled = true;
-    setStatus(reportStatus, 'Die KI liest deinen Text …', 'busy');
+    setStatus(reportStatus, t('report.busy'), 'busy');
     try {
         const res = await ai({ action: 'bericht', text, kind: reportForm.kind.value, noClientData: true });
         lastImproved = res.improved || '';
@@ -526,13 +549,13 @@ document.getElementById('report-ai').addEventListener('click', async e => {
         const fill = (id, items) => {
             const ul = document.getElementById(id);
             ul.textContent = '';
-            (items || []).forEach(t => ul.appendChild(el('li', '', t)));
+            (items || []).forEach(x => ul.appendChild(el('li', '', x)));
         };
         fill('report-feedback', res.feedback);
         fill('report-questions', res.reflectionQuestions);
         reportResult.hidden = false;
         setStatus(reportStatus, '');
-        reportResult.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+        scrollToEl(reportResult, 'nearest');
     } catch (err) {
         setStatus(reportStatus, err.message, 'error');
     } finally {
@@ -544,7 +567,7 @@ document.getElementById('report-apply').addEventListener('click', () => {
     reportForm.text.value = lastImproved;
     updateCount();
     reportResult.hidden = true;
-    setStatus(reportStatus, 'Vorschlag übernommen. Platzhalter in [eckigen Klammern] ergänzen und dann speichern.', 'success');
+    setStatus(reportStatus, t('report.applied'), 'success');
     reportForm.text.focus();
 });
 
@@ -558,25 +581,20 @@ function renderReports() {
         li.tabIndex = 0;
         const body = el('div', 'ri-body');
         const meta = el('small');
-        meta.appendChild(el('span', 'kind-pill', KIND_LABELS[r.kind] || 'Bericht'));
-        meta.appendChild(document.createTextNode(`${formatDate(r.date)} · ${r.place || ''}`));
+        meta.appendChild(el('span', 'kind-pill', t('kind.' + r.kind)));
+        meta.appendChild(document.createTextNode(`${formatDate(r.date)} · ${t('place.' + (r.place || 'Praxis'))}`));
         body.appendChild(meta);
-        body.appendChild(el('strong', '', r.title || 'Ohne Titel'));
+        body.appendChild(el('strong', '', r.title || t('report.untitled')));
         body.appendChild(el('p', '', r.text));
         li.appendChild(body);
-        const del = el('button', 'icon-btn');
-        del.type = 'button';
-        del.setAttribute('aria-label', 'Eintrag löschen');
-        del.innerHTML = "<i class='bx bx-trash'></i>";
-        del.addEventListener('click', ev => {
+        li.appendChild(iconButton('bx-trash', t('common.delete'), ev => {
             ev.stopPropagation();
-            if (!confirm('Diesen Eintrag löschen?')) return;
+            if (!confirm(t('report.delete'))) return;
             data.reports = data.reports.filter(x => x.id !== r.id);
             save();
             if (reportForm.id.value === r.id) resetReportForm();
             else renderReports();
-        });
-        li.appendChild(del);
+        }));
         const open = () => {
             reportForm.id.value = r.id;
             reportForm.date.value = r.date;
@@ -588,7 +606,7 @@ function renderReports() {
             setStatus(reportStatus, '');
             updateCount();
             renderReports();
-            reportForm.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+            scrollToEl(reportForm);
         };
         li.addEventListener('click', open);
         li.addEventListener('keydown', ev => { if (ev.key === 'Enter') open(); });
@@ -596,20 +614,230 @@ function renderReports() {
     });
 }
 
+// Berichtsheft wird für die Schule gedruckt, deshalb immer auf Deutsch
+const KIND_DE = { tagesbericht: 'Tagesbericht', wochenbericht: 'Wochenbericht', reflexion: 'Reflexion', beobachtung: 'Beobachtung' };
 document.getElementById('report-print').addEventListener('click', () => {
-    if (!data.reports.length) return showToast('Noch keine Einträge zum Drucken.');
-    document.querySelector('.print-only')?.remove();
-    const wrap = el('div', 'print-only');
-    wrap.appendChild(el('h1', '', 'Berichtsheft · Heilerziehungspflege'));
-    [...data.reports].sort((a, b) => a.date.localeCompare(b.date)).forEach(r => {
-        const art = el('article');
-        art.appendChild(el('h2', '', `${formatDate(r.date)} · ${KIND_LABELS[r.kind] || 'Bericht'} (${r.place || ''})${r.title ? ' · ' + r.title : ''}`));
-        art.appendChild(el('p', '', r.text));
-        wrap.appendChild(art);
-    });
-    document.body.appendChild(wrap);
-    window.print();
+    if (!data.reports.length) return showToast(t('report.nothingToPrint'));
+    const blocks = [...data.reports]
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .map(r => [`${new Date(r.date + 'T12:00:00').toLocaleDateString('de-DE')} · ${KIND_DE[r.kind] || 'Bericht'} (${r.place || 'Praxis'})${r.title ? ' · ' + r.title : ''}`, r.text]);
+    printPages('Berichtsheft · Heilerziehungspflege', blocks);
 });
+
+// ===== Lern-Podcast =====
+const podForm = document.getElementById('pod-form');
+const podStatus = podForm.querySelector('.form-status');
+const podPlayer = document.getElementById('pod-player');
+const podScript = document.getElementById('pod-script');
+const podPlay = document.getElementById('pod-play');
+const podRate = document.getElementById('pod-rate');
+const podVoiceNote = document.getElementById('pod-voice-note');
+const synth = window.speechSynthesis;
+let currentEp = null;
+let lineIndex = 0;
+let playing = false;
+let voices = [];
+
+function loadVoices() { voices = synth ? synth.getVoices() : []; }
+if (synth) {
+    loadVoices();
+    synth.addEventListener?.('voiceschanged', loadVoices);
+}
+function lineLang(ep, line) {
+    if (ep.lang === 'mix') return line.lang === 'id' ? 'id' : 'de';
+    return ep.lang === 'id' ? 'id' : 'de';
+}
+// Utamakan suara yang berjalan di perangkat (localService), supaya teks tidak dikirim ke layanan lain
+function voiceFor(lang, speaker) {
+    const all = voices.filter(v => v.lang.toLowerCase().replace('_', '-').startsWith(lang));
+    const local = all.filter(v => v.localService);
+    const list = local.length ? local : all;
+    if (!list.length) return null;
+    return list[speaker % list.length];
+}
+function podVoiceInfo(ep) {
+    if (!synth) return t('pod.noVoice');
+    const missing = [...new Set(ep.lines.map(l => lineLang(ep, l)))].filter(l => voices.length && !voiceFor(l, 0));
+    const names = { de: t('pod.langDe'), id: t('pod.langId') };
+    return [t('pod.voiceInfo'), ...missing.map(l => t('pod.missingVoice', { lang: names[l] }))].join(' ');
+}
+
+function setPlayButton() {
+    podPlay.textContent = '';
+    podPlay.appendChild(el('i', 'bx ' + (playing ? 'bx-pause' : 'bx-play')));
+    podPlay.appendChild(document.createTextNode(' ' + (playing ? t('pod.pause') : lineIndex > 0 ? t('pod.resume') : t('pod.play'))));
+}
+function highlight() {
+    podScript.querySelectorAll('li').forEach((li, i) => li.classList.toggle('speaking', playing && i === lineIndex));
+    const active = podScript.children[lineIndex];
+    if (playing && active) {
+        const top = active.offsetTop - podScript.offsetTop - podScript.clientHeight / 3;
+        podScript.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+}
+function speakLine() {
+    if (!playing || !currentEp) return;
+    const line = currentEp.lines[lineIndex];
+    if (!line) {
+        playing = false;
+        lineIndex = 0;
+        setPlayButton();
+        highlight();
+        return;
+    }
+    const lang = lineLang(currentEp, line);
+    const u = new SpeechSynthesisUtterance(line.text);
+    u.lang = lang === 'id' ? 'id-ID' : 'de-DE';
+    const voice = voiceFor(lang, line.speaker);
+    if (voice) u.voice = voice;
+    // Kalau hanya ada satu suara, bedakan pembicara lewat tinggi nada
+    const sameVoice = voice && voiceFor(lang, 0) === voiceFor(lang, 1);
+    u.pitch = sameVoice && line.speaker === 1 ? 0.8 : 1;
+    u.rate = Number(podRate.value) || 1;
+    u.onend = () => {
+        if (!playing) return;
+        lineIndex += 1;
+        speakLine();
+    };
+    u.onerror = e => {
+        if (e.error === 'interrupted' || e.error === 'canceled') return;
+        playing = false;
+        setPlayButton();
+    };
+    highlight();
+    synth.speak(u);
+}
+function stopSpeech(reset) {
+    playing = false;
+    if (synth) synth.cancel();
+    if (reset) lineIndex = 0;
+    setPlayButton();
+    highlight();
+}
+podPlay.addEventListener('click', () => {
+    if (!synth || !currentEp) return showToast(t('pod.noVoice'));
+    if (playing) return stopSpeech(false); // Pause: berhenti di baris ini, lanjut dari awal baris
+    playing = true;
+    setPlayButton();
+    synth.cancel();
+    speakLine();
+});
+document.getElementById('pod-stop').addEventListener('click', () => stopSpeech(true));
+podRate.addEventListener('change', () => {
+    if (!playing) return;
+    synth.cancel();
+    speakLine();
+});
+
+function scriptText(ep) {
+    return `${ep.title}\n\n` + ep.lines.map(l => `${ep.hosts[l.speaker] || '?'}: ${l.text}`).join('\n\n');
+}
+function openEpisode(ep, scroll = true) {
+    stopSpeech(true);
+    currentEp = ep;
+    podPlayer.hidden = false;
+    document.getElementById('pod-ep-title').textContent = ep.title;
+    document.getElementById('pod-ep-meta').textContent = t('pod.meta', { date: formatDate(ep.createdAt.slice(0, 10)), min: ep.minutes, lang: t(POD_LANGS[ep.lang] || 'pod.langDe') });
+    document.getElementById('pod-ep-summary').textContent = ep.summary || '';
+    podScript.textContent = '';
+    ep.lines.forEach((line, i) => {
+        const li = el('li', 'pod-line s' + (line.speaker === 1 ? '2' : '1'));
+        li.appendChild(el('b', '', ep.hosts[line.speaker] || '?'));
+        li.appendChild(el('span', '', line.text));
+        li.addEventListener('click', () => {
+            if (!synth) return;
+            lineIndex = i;
+            playing = true;
+            synth.cancel();
+            setPlayButton();
+            speakLine();
+        });
+        podScript.appendChild(li);
+    });
+    podVoiceNote.textContent = podVoiceInfo(ep);
+    renderPodcasts();
+    if (scroll && window.innerWidth < 992) scrollToEl(podPlayer);
+}
+document.getElementById('pod-copy').addEventListener('click', async () => {
+    if (!currentEp) return;
+    try { await navigator.clipboard.writeText(scriptText(currentEp)); showToast(t('pod.copied')); }
+    catch (e) { showToast('—'); }
+});
+document.getElementById('pod-print').addEventListener('click', () => {
+    if (!currentEp) return;
+    printPages(currentEp.title, currentEp.lines.map(l => [currentEp.hosts[l.speaker] || '?', l.text]));
+});
+
+function renderPodcasts() {
+    const list = document.getElementById('pod-list');
+    list.textContent = '';
+    document.getElementById('pod-empty').hidden = data.podcasts.length > 0;
+    data.podcasts.forEach(ep => {
+        const li = el('li', 'pod-item' + (currentEp && currentEp.id === ep.id ? ' active' : ''));
+        li.tabIndex = 0;
+        li.appendChild(el('span', 'pod-icon', '🎧'));
+        const body = el('div', 'ri-body');
+        body.appendChild(el('strong', '', ep.title));
+        body.appendChild(el('small', '', t('pod.meta', { date: formatDate(ep.createdAt.slice(0, 10)), min: ep.minutes, lang: t(POD_LANGS[ep.lang] || 'pod.langDe') })));
+        li.appendChild(body);
+        li.appendChild(iconButton('bx-trash', t('common.delete'), ev => {
+            ev.stopPropagation();
+            if (!confirm(t('pod.delete'))) return;
+            data.podcasts = data.podcasts.filter(x => x.id !== ep.id);
+            if (currentEp && currentEp.id === ep.id) {
+                stopSpeech(true);
+                currentEp = null;
+                podPlayer.hidden = true;
+            }
+            save();
+            renderPodcasts();
+        }));
+        li.addEventListener('click', () => openEpisode(ep));
+        li.addEventListener('keydown', ev => { if (ev.key === 'Enter') openEpisode(ep); });
+        list.appendChild(li);
+    });
+}
+
+podForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = podForm.querySelector('button[type=submit]');
+    const hosts = [podForm.host1.value.trim() || 'Mia', podForm.host2.value.trim() || 'Jonas'];
+    btn.disabled = true;
+    setStatus(podStatus, t('pod.busy'), 'busy');
+    try {
+        const res = await ai({
+            action: 'podcast',
+            topic: podForm.topic.value,
+            notes: podForm.notes.value,
+            minutes: Number(podForm.minutes.value),
+            lang: podForm.lang.value,
+            style: podForm.style.value,
+            hosts,
+        });
+        if (!res.lines?.length) throw new Error(t('common.aiDown'));
+        const ep = {
+            id: uid(),
+            title: res.title || podForm.topic.value,
+            summary: res.summary || '',
+            topic: podForm.topic.value.trim(),
+            minutes: Number(podForm.minutes.value),
+            lang: POD_LANGS[podForm.lang.value] ? podForm.lang.value : 'de',
+            hosts,
+            lines: res.lines,
+            createdAt: new Date().toISOString(),
+        };
+        data.podcasts.unshift(ep);
+        data.podcasts = data.podcasts.slice(0, 20);
+        save();
+        setStatus(podStatus, t('pod.done'), 'success');
+        openEpisode(ep);
+    } catch (err) {
+        setStatus(podStatus, err.message, 'error');
+    } finally {
+        btn.disabled = false;
+    }
+});
+window.addEventListener('pagehide', () => synth && synth.cancel());
 
 // ===== Termine & Aufgaben =====
 let eventFilter = 'open';
@@ -619,11 +847,11 @@ eventForm.addEventListener('submit', e => {
     e.preventDefault();
     const title = eventForm.title.value.trim();
     if (!title) return;
-    data.events.push({ id: uid(), date: eventForm.date.value || today(), type: EVENT_TYPES[eventForm.type.value] ? eventForm.type.value : 'sonstiges', title, done: false });
+    data.events.push({ id: uid(), date: eventForm.date.value || today(), type: EVENT_TYPES.includes(eventForm.type.value) ? eventForm.type.value : 'sonstiges', title, done: false });
     save();
     eventForm.title.value = '';
     renderEvents();
-    showToast('Termin gespeichert.');
+    showToast(t('ev.saved'));
 });
 document.querySelectorAll('#event-filters .filter').forEach(btn => btn.addEventListener('click', () => {
     eventFilter = btn.dataset.filter;
@@ -633,28 +861,28 @@ document.querySelectorAll('#event-filters .filter').forEach(btn => btn.addEventL
 
 function relative(date) {
     const d = daysBetween(today(), date);
-    if (d === 0) return 'heute';
-    if (d === 1) return 'morgen';
-    if (d === -1) return 'überfällig seit gestern';
-    if (d < 0) return `überfällig seit ${-d} Tagen`;
-    return `in ${d} Tagen`;
+    if (d === 0) return t('ev.today');
+    if (d === 1) return t('ev.tomorrow');
+    if (d === -1) return t('ev.yesterday');
+    if (d < 0) return t('ev.overdue', { n: -d });
+    return t('ev.inDays', { n: d });
 }
 function renderEvents() {
     const list = document.getElementById('event-list');
     list.textContent = '';
-    const t = today();
+    const today_ = today();
     const items = data.events
         .filter(e => (eventFilter === 'all' ? true : eventFilter === 'done' ? e.done : !e.done))
         .sort((a, b) => (eventFilter === 'done' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)));
     document.getElementById('event-empty').hidden = items.length > 0;
     items.forEach(ev => {
-        const overdue = !ev.done && ev.date < t;
-        const soon = !ev.done && !overdue && daysBetween(t, ev.date) <= 3;
+        const overdue = !ev.done && ev.date < today_;
+        const soon = !ev.done && !overdue && daysBetween(today_, ev.date) <= 3;
         const li = el('li', 'event' + (ev.done ? ' done' : '') + (overdue ? ' overdue' : '') + (soon ? ' soon' : ''));
         const check = el('input');
         check.type = 'checkbox';
         check.checked = !!ev.done;
-        check.setAttribute('aria-label', 'Erledigt');
+        check.setAttribute('aria-label', t('ev.fDone'));
         check.addEventListener('change', () => {
             ev.done = check.checked;
             save();
@@ -667,18 +895,13 @@ function renderEvents() {
         li.appendChild(date);
         const body = el('div', 'event-body');
         body.appendChild(el('span', '', ev.title));
-        body.appendChild(el('small', '', `${EVENT_TYPES[ev.type] || '📌'} · ${ev.done ? 'erledigt' : relative(ev.date)}`));
+        body.appendChild(el('small', '', `${t('ev.' + ev.type)} · ${ev.done ? t('ev.done') : relative(ev.date)}`));
         li.appendChild(body);
-        const del = el('button', 'icon-btn');
-        del.type = 'button';
-        del.setAttribute('aria-label', 'Termin löschen');
-        del.innerHTML = "<i class='bx bx-trash'></i>";
-        del.addEventListener('click', () => {
+        li.appendChild(iconButton('bx-trash', t('common.delete'), () => {
             data.events = data.events.filter(x => x.id !== ev.id);
             save();
             renderEvents();
-        });
-        li.appendChild(del);
+        }));
         list.appendChild(li);
     });
 }
@@ -700,26 +923,24 @@ function renderGlossary() {
         const head = el('div', 'term-head');
         head.appendChild(el('h3', '', g.term));
         if (g.own) {
-            const del = el('button', 'icon-btn');
-            del.type = 'button';
-            del.setAttribute('aria-label', 'Begriff löschen');
-            del.innerHTML = "<i class='bx bx-trash'></i>";
-            del.addEventListener('click', () => {
+            head.appendChild(iconButton('bx-trash', t('common.delete'), () => {
                 data.glossary = data.glossary.filter(x => x.id !== g.id);
                 save();
                 renderGlossary();
-            });
-            head.appendChild(del);
+            }));
         }
         card.appendChild(head);
+        const idBox = () => {
+            const p = el('p', 'id');
+            p.appendChild(el('b', '', '🇮🇩 '));
+            p.appendChild(document.createTextNode(g.indonesian));
+            return p;
+        };
+        // Dalam mode Indonesia, terjemahan tampil lebih dulu
+        if (hepLang === 'id' && g.indonesian) card.appendChild(idBox());
         card.appendChild(el('p', '', g.definition));
-        if (g.example) card.appendChild(el('p', 'ex', 'Beispiel: ' + g.example));
-        if (g.indonesian) {
-            const id = el('p', 'id');
-            id.appendChild(el('b', '', '🇮🇩 '));
-            id.appendChild(document.createTextNode(g.indonesian));
-            card.appendChild(id);
-        }
+        if (g.example) card.appendChild(el('p', 'ex', t('gl.example') + g.example));
+        if (hepLang !== 'id' && g.indonesian) card.appendChild(idBox());
         if (g.related?.length) {
             const rel = el('div', 'rel');
             g.related.forEach(r => {
@@ -733,13 +954,14 @@ function renderGlossary() {
         const actions = el('div', 'term-actions');
         const toCard = el('button', 'link-btn');
         toCard.type = 'button';
-        toCard.innerHTML = "<i class='bx bx-layer-plus'></i> Als Lernkarte";
+        toCard.appendChild(el('i', 'bx bx-layer-plus'));
+        toCard.appendChild(document.createTextNode(' ' + t('gl.toCard')));
         toCard.addEventListener('click', () => {
-            const topic = data.topics.includes('Fachbegriffe') ? 'Fachbegriffe' : (data.topics.push('Fachbegriffe'), 'Fachbegriffe');
-            data.cards.push(newCard(topic, `Was bedeutet „${g.term}“?`, g.definition));
+            if (!data.topics.includes('Fachbegriffe')) data.topics.push('Fachbegriffe');
+            data.cards.push(newCard('Fachbegriffe', `Was bedeutet „${g.term}“?`, g.definition));
             save();
             renderLearn();
-            showToast('Lernkarte im Thema „Fachbegriffe“ gespeichert.');
+            showToast(t('gl.cardSaved'));
         });
         actions.appendChild(toCard);
         card.appendChild(actions);
@@ -750,15 +972,15 @@ glossarForm.q.addEventListener('input', () => { setStatus(glossarStatus, ''); re
 glossarForm.addEventListener('submit', async e => {
     e.preventDefault();
     const term = glossarForm.q.value.trim();
-    if (term.length < 2) return setStatus(glossarStatus, 'Bitte einen Begriff eingeben.', 'error');
+    if (term.length < 2) return setStatus(glossarStatus, t('gl.enterTerm'), 'error');
     const exists = [...data.glossary, ...GLOSSAR_BASE].find(g => plain(g.term) === plain(term));
     if (exists) {
         renderGlossary();
-        return setStatus(glossarStatus, 'Dieser Begriff ist schon im Glossar.', 'success');
+        return setStatus(glossarStatus, t('gl.exists'), 'success');
     }
     const btn = glossarForm.querySelector('button');
     btn.disabled = true;
-    setStatus(glossarStatus, 'Die KI erklärt den Begriff …', 'busy');
+    setStatus(glossarStatus, t('gl.busy'), 'busy');
     try {
         const res = await ai({ action: 'begriff', term });
         data.glossary.unshift({ id: uid(), term: res.term, definition: res.definition, example: res.example, indonesian: res.indonesian, related: res.related || [] });
@@ -766,7 +988,7 @@ glossarForm.addEventListener('submit', async e => {
         save();
         glossarForm.q.value = '';
         renderGlossary();
-        setStatus(glossarStatus, `„${res.term}“ wurde in dein Glossar aufgenommen. Bitte mit deinen Unterlagen vergleichen.`, 'success');
+        setStatus(glossarStatus, t('gl.added', { term: res.term }), 'success');
     } catch (err) {
         setStatus(glossarStatus, err.message, 'error');
     } finally {
@@ -799,13 +1021,20 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }));
 
-// ===== Start =====
+// ===== Sprache & Start =====
 function renderAll() {
     renderStats();
     renderLearn();
-    resetReportForm();
+    updateCount();
+    renderReports();
+    renderPodcasts();
+    if (currentEp) openEpisode(currentEp, false);
     renderEvents();
     renderGlossary();
+    if (lastQuiz && !quizBox.hidden) updateQuizScore();
 }
+document.querySelectorAll('.lang-switch button').forEach(btn => btn.addEventListener('click', () => applyHepLang(btn.dataset.lang)));
 data = loadData();
-renderAll();
+reportForm.date.value = today();
+document.addEventListener('langchange', renderAll);
+applyHepLang(detectHepLang()); // memicu renderAll lewat event langchange

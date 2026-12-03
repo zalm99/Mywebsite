@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="de">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>HEP25 · Lernraum Heilerziehungspflege</title>
+        <meta name="description" content="HEP25: Lernraum für die Ausbildung zur Heilerziehungspflege mit Lernkarten, KI-Quiz, Berichtsheft, Terminen, Glossar und Lern-Podcast. Einträge bleiben im eigenen Browser.">
+        <link rel="stylesheet" href="/fonts/poppins.css">
+        <link rel="stylesheet" href="/vendor/boxicons/css/boxicons.min.css">
+        <link rel="stylesheet" href="style.css">
+        <link rel="stylesheet" href="werkstatt.css">
+        <link rel="stylesheet" href="hep25.css">
+        <script>
+            document.documentElement.classList.add('js');
+            try { var savedTheme = localStorage.getItem('theme'); if (savedTheme) document.documentElement.dataset.theme = savedTheme; } catch (e) {}
+        </script>
+    </head>
+    <body>
+        <header class="header">
+            <a href="#uebersicht" class="logo">HEP<span>25</span></a>
+            <nav class="ws-nav" aria-label="HEP25">
+                <a href="#lernen" data-i18n="nav.lernen">Lernen</a>
+                <a href="#bericht" data-i18n="nav.bericht">Berichtsheft</a>
+                <a href="#podcast" data-i18n="nav.podcast">Podcast</a>
+                <a href="#termine" data-i18n="nav.termine">Termine</a>
+                <a href="#glossar" data-i18n="nav.glossar">Glossar</a>
+            </nav>
+            <div class="header-right">
+                <div class="lang-switch" role="group" aria-label="Sprache / Bahasa">
+                    <button type="button" data-lang="de" lang="de" title="Deutsch">DE</button>
+                    <button type="button" data-lang="id" lang="id" title="Bahasa Indonesia">ID</button>
+                </div>
+                <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Dunkelmodus umschalten" data-i18n-aria="theme.toggle"><i class='bx bx-moon'></i></button>
+            </div>
+        </header>
+
+        <!-- Hero + Übersicht -->
+        <section class="ws-hero ab-hero" id="uebersicht">
+            <div class="hero-blobs" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="ws-hero-text">
+                <span class="eyebrow" data-i18n="hero.eyebrow">Heilerziehungspflege · Lernen · Berichte · Podcast</span>
+                <h1>HEP<span>25</span></h1>
+                <p data-i18n="hero.text">Lernraum für die Ausbildung zur Heilerziehungspflege, offen für alle Mitschüler*innen. Deine Einträge bleiben <strong>nur in diesem Browser</strong>. Mit einem Backup nimmst du sie auf ein anderes Gerät mit.</p>
+                <div class="btn-group">
+                    <a href="#lernen" class="btn"><i class='bx bx-brain'></i> <span data-i18n="hero.learn">Jetzt lernen</span></a>
+                    <button type="button" class="btn btn-outline" id="backup-save"><i class='bx bx-download'></i> <span data-i18n="hero.backupSave">Backup speichern</span></button>
+                    <button type="button" class="btn btn-ghost" id="backup-load"><i class='bx bx-upload'></i> <span data-i18n="hero.backupLoad">Backup laden</span></button>
+                    <input type="file" id="backup-file" accept="application/json,.json" hidden>
+                </div>
+            </div>
+            <div class="ab-dash">
+                <div class="ab-progress">
+                    <div class="ab-progress-head">
+                        <strong data-i18n="dash.progress">Ausbildungsfortschritt</strong>
+                        <button type="button" class="link-btn" id="edit-dates"><i class='bx bx-edit-alt'></i> <span data-i18n="dash.period">Zeitraum</span></button>
+                    </div>
+                    <div class="bar"><span id="progress-bar"></span></div>
+                    <p class="muted small" id="progress-text"></p>
+                </div>
+                <div class="ab-stat"><span class="ab-stat-num" id="stat-due">0</span><span class="ab-stat-label" data-i18n="dash.due">Lernkarten fällig</span></div>
+                <div class="ab-stat"><span class="ab-stat-num" id="stat-reports">0</span><span class="ab-stat-label" data-i18n="dash.reports">Berichte diese Woche</span></div>
+                <div class="ab-stat"><span class="ab-stat-num" id="stat-open">0</span><span class="ab-stat-label" data-i18n="dash.open">offene Termine &amp; Aufgaben</span></div>
+                <div class="ab-stat"><span class="ab-stat-label" data-i18n="dash.next">Als Nächstes</span><span class="ab-stat-next-text" id="stat-next"></span></div>
+            </div>
+        </section>
+
+        <!-- Lernen -->
+        <section id="lernen" class="ws-section ws-alt">
+            <h2 class="heading" data-i18n="learn.title">Lern<span>karten</span> &amp; Quiz</h2>
+            <p class="section-lead" data-i18n="learn.lead">Wiederhole mit Karteikarten nach dem Leitner-System oder lass dir von der KI ein Übungsquiz erstellen.</p>
+
+            <div class="topics" id="topics" role="toolbar" aria-label="Thema"></div>
+
+            <div class="ab-grid">
+                <div class="panel">
+                    <div class="panel-head">
+                        <h3 data-i18n="learn.review">🗂️ Wiederholen</h3>
+                        <span class="muted small" id="deck-info"></span>
+                    </div>
+                    <div class="flash" id="flash">
+                        <button type="button" class="flash-card" id="flash-card" aria-live="polite">
+                            <span class="flash-side" id="flash-side"></span>
+                            <span class="flash-text" id="flash-text"></span>
+                            <span class="flash-hint" id="flash-hint"></span>
+                        </button>
+                        <div class="flash-actions" id="flash-actions" hidden>
+                            <button type="button" class="btn btn-outline btn-sm" id="flash-again"><i class='bx bx-revision'></i> <span data-i18n="learn.again">Nochmal</span></button>
+                            <button type="button" class="btn btn-sm" id="flash-known"><i class='bx bx-check'></i> <span data-i18n="learn.known">Gewusst</span></button>
+                        </div>
+                    </div>
+                    <div class="empty" id="flash-empty" hidden>
+                        <span>🎉</span>
+                        <p id="flash-empty-text"></p>
+                    </div>
+                    <details class="card-list">
+                        <summary data-i18n="learn.manage">Alle Karten dieses Themas verwalten</summary>
+                        <ul id="card-list"></ul>
+                    </details>
+                </div>
+
+                <div class="panel">
+                    <h3 data-i18n="learn.add">➕ Karten hinzufügen</h3>
+                    <form class="ab-form" id="card-form">
+                        <label><span data-i18n="learn.front">Vorderseite (Frage / Begriff)</span><input name="front" maxlength="300" required data-i18n-placeholder="learn.frontPh" placeholder="z. B. Was bedeutet Teilhabe nach der ICF?"></label>
+                        <label><span data-i18n="learn.back">Rückseite (Antwort)</span><textarea name="back" rows="3" maxlength="800" required data-i18n-placeholder="learn.backPh" placeholder="Kurze Antwort"></textarea></label>
+                        <button type="submit" class="btn btn-sm"><i class='bx bx-plus'></i> <span data-i18n="learn.saveCard">Karte speichern</span></button>
+                    </form>
+                    <hr>
+                    <h3 data-i18n="learn.ai">✨ Mit KI erstellen</h3>
+                    <form class="ab-form" id="ai-form">
+                        <label><span data-i18n="learn.notes">Notizen aus dem Unterricht (optional)</span><textarea name="notes" rows="4" maxlength="8000" data-i18n-placeholder="learn.notesPh" placeholder="Füge hier deine Mitschrift ein. Ohne Notizen nutzt die KI das gewählte Thema."></textarea></label>
+                        <div class="row">
+                            <label><span data-i18n="learn.count">Anzahl</span><select name="count"><option>5</option><option selected>8</option><option>10</option></select></label>
+                            <button type="submit" class="btn btn-sm" data-mode="cards"><i class='bx bx-layer-plus'></i> <span data-i18n="learn.aiCards">Lernkarten</span></button>
+                            <button type="submit" class="btn btn-outline btn-sm" data-mode="quiz"><i class='bx bx-help-circle'></i> <span data-i18n="learn.aiQuiz">Quiz starten</span></button>
+                        </div>
+                        <p class="form-status" role="status" aria-live="polite"></p>
+                        <p class="muted small" data-i18n="ai.note">Der Text wird zur Verarbeitung an die KI (Anthropic) gesendet und nicht gespeichert. Keine Daten von Klient*innen eingeben. <a href="/datenschutz#hep25">Datenschutz</a></p>
+                    </form>
+                </div>
+            </div>
+
+            <div class="panel quiz" id="quiz" hidden>
+                <div class="panel-head">
+                    <h3><span data-i18n="quiz.title">📝 Quiz:</span> <span id="quiz-topic"></span></h3>
+                    <span class="quiz-score" id="quiz-score"></span>
+                </div>
+                <ol class="quiz-list" id="quiz-list"></ol>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-sm" id="quiz-to-cards"><i class='bx bx-layer-plus'></i> <span data-i18n="quiz.toCards">Falsche Fragen als Karten speichern</span></button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="quiz-close"><i class='bx bx-x'></i> <span data-i18n="common.close">Schließen</span></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Berichtsheft -->
+        <section id="bericht" class="ws-section">
+            <h2 class="heading" data-i18n="report.title">Berichts<span>heft</span></h2>
+            <p class="section-lead" data-i18n="report.lead">Tages- und Wochenberichte, Reflexionen und Beobachtungen schreiben. Die KI hilft beim Formulieren auf Deutsch.</p>
+            <div class="ab-grid">
+                <div class="panel">
+                    <form class="ab-form" id="report-form">
+                        <input type="hidden" name="id">
+                        <div class="row">
+                            <label><span data-i18n="common.date">Datum</span><input type="date" name="date" required></label>
+                            <label><span data-i18n="report.kind">Art</span>
+                                <select name="kind">
+                                    <option value="tagesbericht" data-i18n="kind.tagesbericht">Tagesbericht</option>
+                                    <option value="wochenbericht" data-i18n="kind.wochenbericht">Wochenbericht</option>
+                                    <option value="reflexion" data-i18n="kind.reflexion">Reflexion</option>
+                                    <option value="beobachtung" data-i18n="kind.beobachtung">Beobachtung</option>
+                                </select>
+                            </label>
+                            <label><span data-i18n="report.place">Lernort</span>
+                                <select name="place">
+                                    <option value="Praxis" data-i18n="place.Praxis">Praxis</option>
+                                    <option value="Schule" data-i18n="place.Schule">Schule</option>
+                                </select>
+                            </label>
+                        </div>
+                        <label><span data-i18n="report.titleLabel">Titel</span><input name="title" maxlength="100" data-i18n-placeholder="report.titlePh" placeholder="z. B. Begleitung beim Einkaufen"></label>
+                        <label><span data-i18n="report.text">Text (auf Deutsch)</span><textarea name="text" rows="9" maxlength="6000" required data-i18n-placeholder="report.textPh" placeholder="Was habe ich gemacht? Was habe ich beobachtet? Was habe ich gelernt? Personen nur mit Kürzel (z. B. Klient:in A)."></textarea></label>
+                        <p class="muted small" id="report-count"></p>
+                        <label class="consent"><input type="checkbox" name="noClientData"> <span data-i18n="report.consent">Mein Text enthält <strong>keine Namen oder persönlichen Daten von Klient*innen</strong> (nur Kürzel). Pflicht für die KI-Hilfe.</span></label>
+                        <div class="btn-group">
+                            <button type="submit" class="btn btn-sm"><i class='bx bx-save'></i> <span data-i18n="common.save">Speichern</span></button>
+                            <button type="button" class="btn btn-outline btn-sm" id="report-ai"><i class='bx bx-magic-wand'></i> <span data-i18n="report.ai">KI: überarbeiten</span></button>
+                            <button type="button" class="btn btn-ghost btn-sm" id="report-new"><i class='bx bx-file-blank'></i> <span data-i18n="report.new">Neu</span></button>
+                        </div>
+                        <p class="form-status" role="status" aria-live="polite"></p>
+                    </form>
+                    <div class="ai-result" id="report-result" hidden>
+                        <h4 data-i18n="report.suggestion">✨ Vorschlag der KI</h4>
+                        <p class="ai-text" id="report-improved"></p>
+                        <button type="button" class="btn btn-sm" id="report-apply"><i class='bx bx-check'></i> <span data-i18n="report.apply">Vorschlag übernehmen</span></button>
+                        <h4 data-i18n="report.hints">Hinweise</h4>
+                        <ul id="report-feedback"></ul>
+                        <h4 data-i18n="report.think">Zum Weiterdenken</h4>
+                        <ul id="report-questions"></ul>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head">
+                        <h3 data-i18n="report.mine">📚 Meine Einträge</h3>
+                        <button type="button" class="btn btn-ghost btn-sm" id="report-print"><i class='bx bx-printer'></i> <span data-i18n="common.print">Drucken</span></button>
+                    </div>
+                    <ul class="report-list" id="report-list"></ul>
+                    <div class="empty" id="report-empty" hidden><span>✍️</span><p data-i18n="report.empty">Noch keine Einträge.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Podcast -->
+        <section id="podcast" class="ws-section ws-alt">
+            <h2 class="heading" data-i18n="pod.title">Lern-<span>Podcast</span></h2>
+            <p class="section-lead" data-i18n="pod.lead">Die KI schreibt aus einem Thema oder deinen Notizen eine Podcast-Folge mit zwei Stimmen. Anhören direkt im Browser, zum Beispiel unterwegs, oder als Skript für eure eigene Aufnahme nutzen.</p>
+            <div class="ab-grid pod-grid">
+                <div class="panel">
+                    <h3 data-i18n="pod.new">🎙️ Neue Folge</h3>
+                    <form class="ab-form" id="pod-form">
+                        <label><span data-i18n="pod.topic">Thema</span><input name="topic" maxlength="120" required data-i18n-placeholder="pod.topicPh" placeholder="z. B. Das Bundesteilhabegesetz einfach erklärt"></label>
+                        <label><span data-i18n="learn.notes">Notizen aus dem Unterricht (optional)</span><textarea name="notes" rows="4" maxlength="8000" data-i18n-placeholder="pod.notesPh" placeholder="Mitschrift oder Stichpunkte einfügen. Die Folge stützt sich dann darauf."></textarea></label>
+                        <div class="row">
+                            <label><span data-i18n="pod.length">Länge</span>
+                                <select name="minutes">
+                                    <option value="5">5 Min.</option>
+                                    <option value="10" selected>10 Min.</option>
+                                    <option value="15">15 Min.</option>
+                                </select>
+                            </label>
+                            <label><span data-i18n="pod.lang">Sprache der Folge</span>
+                                <select name="lang">
+                                    <option value="de" data-i18n="pod.langDe">Deutsch</option>
+                                    <option value="mix" data-i18n="pod.langMix">Deutsch + Indonesisch</option>
+                                    <option value="id" data-i18n="pod.langId">Indonesisch</option>
+                                </select>
+                            </label>
+                            <label><span data-i18n="pod.style">Stil</span>
+                                <select name="style">
+                                    <option value="locker" data-i18n="pod.styleLoose">Locker erklärt</option>
+                                    <option value="pruefung" data-i18n="pod.styleExam">Prüfungsvorbereitung</option>
+                                    <option value="praxis" data-i18n="pod.stylePraxis">Fallbeispiel aus der Praxis</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="row">
+                            <label class="grow"><span data-i18n="pod.host1">Stimme 1</span><input name="host1" maxlength="20" value="Mia"></label>
+                            <label class="grow"><span data-i18n="pod.host2">Stimme 2</span><input name="host2" maxlength="20" value="Jonas"></label>
+                        </div>
+                        <button type="submit" class="btn btn-sm"><i class='bx bx-microphone'></i> <span data-i18n="pod.create">Folge erstellen</span></button>
+                        <p class="form-status" role="status" aria-live="polite"></p>
+                        <p class="muted small" data-i18n="ai.note">Der Text wird zur Verarbeitung an die KI (Anthropic) gesendet und nicht gespeichert. Keine Daten von Klient*innen eingeben. <a href="/datenschutz#hep25">Datenschutz</a></p>
+                    </form>
+                    <hr>
+                    <h3 data-i18n="pod.episodes">📻 Meine Folgen</h3>
+                    <ul class="pod-list" id="pod-list"></ul>
+                    <div class="empty" id="pod-empty" hidden><span>🎧</span><p data-i18n="pod.empty">Noch keine Folgen.</p></div>
+                </div>
+
+                <div class="panel pod-player" id="pod-player" hidden>
+                    <div class="pod-cover" aria-hidden="true"><span>🎙️</span><b>HEP25</b></div>
+                    <h3 id="pod-ep-title"></h3>
+                    <p class="muted small" id="pod-ep-meta"></p>
+                    <p class="pod-summary" id="pod-ep-summary"></p>
+                    <div class="pod-controls">
+                        <button type="button" class="btn btn-sm" id="pod-play"><i class='bx bx-play'></i> <span data-i18n="pod.play">Abspielen</span></button>
+                        <button type="button" class="btn btn-outline btn-sm" id="pod-stop"><i class='bx bx-stop'></i> <span data-i18n="pod.stop">Stopp</span></button>
+                        <label class="pod-speed"><span data-i18n="pod.speed">Tempo</span>
+                            <select id="pod-rate">
+                                <option value="0.85">0,85×</option>
+                                <option value="1" selected>1×</option>
+                                <option value="1.15">1,15×</option>
+                                <option value="1.3">1,3×</option>
+                            </select>
+                        </label>
+                    </div>
+                    <p class="muted small" id="pod-voice-note"></p>
+                    <ol class="pod-script" id="pod-script"></ol>
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-ghost btn-sm" id="pod-copy"><i class='bx bx-copy'></i> <span data-i18n="pod.copy">Skript kopieren</span></button>
+                        <button type="button" class="btn btn-ghost btn-sm" id="pod-print"><i class='bx bx-printer'></i> <span data-i18n="common.print">Drucken</span></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Termine & Aufgaben -->
+        <section id="termine" class="ws-section">
+            <h2 class="heading" data-i18n="ev.title">Termine &amp; <span>Aufgaben</span></h2>
+            <p class="section-lead" data-i18n="ev.lead">Schulblöcke, Praxiseinsätze, Abgaben und Prüfungen im Blick behalten.</p>
+            <div class="panel ab-wide">
+                <form class="ab-form event-form" id="event-form">
+                    <label><span data-i18n="common.date">Datum</span><input type="date" name="date" required></label>
+                    <label><span data-i18n="report.kind">Art</span>
+                        <select name="type">
+                            <option value="abgabe" data-i18n="ev.abgabe">📄 Abgabe</option>
+                            <option value="pruefung" data-i18n="ev.pruefung">🎓 Prüfung</option>
+                            <option value="schule" data-i18n="ev.schule">🏫 Schule</option>
+                            <option value="praxis" data-i18n="ev.praxis">🤝 Praxis</option>
+                            <option value="sonstiges" data-i18n="ev.sonstiges">📌 Sonstiges</option>
+                        </select>
+                    </label>
+                    <label class="grow"><span data-i18n="ev.what">Was?</span><input name="title" maxlength="120" required data-i18n-placeholder="ev.whatPh" placeholder="z. B. Praxisbericht abgeben"></label>
+                    <button type="submit" class="btn btn-sm"><i class='bx bx-plus'></i> <span data-i18n="ev.add">Hinzufügen</span></button>
+                </form>
+                <div class="filters" id="event-filters" role="toolbar">
+                    <button type="button" class="filter active" data-filter="open" data-i18n="ev.fOpen">Offen</button>
+                    <button type="button" class="filter" data-filter="done" data-i18n="ev.fDone">Erledigt</button>
+                    <button type="button" class="filter" data-filter="all" data-i18n="ev.fAll">Alle</button>
+                </div>
+                <ul class="event-list" id="event-list"></ul>
+                <div class="empty" id="event-empty" hidden><span>📅</span><p data-i18n="ev.empty">Keine Einträge.</p></div>
+            </div>
+        </section>
+
+        <!-- Glossar -->
+        <section id="glossar" class="ws-section ws-alt">
+            <h2 class="heading" data-i18n="gl.title">Fach<span>begriffe</span></h2>
+            <p class="section-lead" data-i18n="gl.lead">Wichtige Begriffe der Heilerziehungspflege, kurz erklärt, mit Übersetzung ins Indonesische. Fehlt ein Begriff? Die KI erklärt ihn dir.</p>
+            <div class="panel ab-wide">
+                <form class="ab-form glossar-search" id="glossar-form">
+                    <label class="grow"><span class="sr-only" data-i18n="gl.search">Begriff suchen</span><input name="q" type="search" maxlength="80" data-i18n-placeholder="gl.searchPh" placeholder="Begriff suchen oder neu erklären lassen …" autocomplete="off"></label>
+                    <button type="submit" class="btn btn-sm"><i class='bx bx-bulb'></i> <span data-i18n="gl.ai">KI erklären lassen</span></button>
+                </form>
+                <p class="form-status" id="glossar-status" role="status" aria-live="polite"></p>
+                <div class="glossar-grid" id="glossar-grid"></div>
+                <div class="empty" id="glossar-empty" hidden><span>🔎</span><p data-i18n="gl.empty">Kein Treffer. Drücke „KI erklären lassen“.</p></div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <p class="ws-footer-note" data-i18n="footer.note">Alle Einträge bleiben in deinem Browser. Nur für KI-Funktionen wird der jeweilige Text an Anthropic gesendet und nicht gespeichert. KI-Antworten können Fehler enthalten: Bitte mit Unterrichtsunterlagen vergleichen.</p>
+            <p class="copyright">© HEP25 · <a href="/werkstatt">Praxis-Werkstatt</a> · <a href="/datenschutz">Datenschutz</a></p>
+        </footer>
+
+        <!-- Dialog: Zeitraum -->
+        <dialog class="ws-dialog" id="dlg-dates">
+            <form class="ws-form" id="dates-form" method="dialog">
+                <div class="dlg-head">
+                    <h3 data-i18n="dates.title">📆 Ausbildungszeitraum</h3>
+                    <button type="button" class="dlg-close" data-close aria-label="Schließen" data-i18n-aria="common.close"><i class='bx bx-x'></i></button>
+                </div>
+                <label><span data-i18n="dates.start">Beginn</span><input type="date" name="start" required></label>
+                <label><span data-i18n="dates.end">Ende</span><input type="date" name="end" required></label>
+                <button type="submit" class="btn"><i class='bx bx-check'></i> <span data-i18n="common.save">Speichern</span></button>
+            </form>
+        </dialog>
+
+        <button type="button" class="to-top" id="to-top" aria-label="Nach oben"><i class='bx bx-up-arrow-alt'></i></button>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <script src="hep25-i18n.js"></script>
+        <script src="hep25.js"></script>
+    </body>
+</html>

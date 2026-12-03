@@ -1283,6 +1283,13 @@ section{
 }
 
 /* ---------- Responsif ---------- */
+/* Laptop 1361–1440px: menu sedikit dirapatkan supaya semua item (termasuk HEP25) muat dalam satu baris */
+@media (min-width: 1361px) and (max-width: 1440px){
+    #navbar a{
+        margin-left: 1.3rem;
+        font-size: 1.45rem;
+    }
+}
 @media (max-width: 1360px){
     #menu-icon{
         display: block;
@@ -1454,6 +1461,10 @@ section{
 #navbar a.nav-werkstatt{
     color: var(--primary);
     font-weight: 600;
+}
+#navbar a.nav-hep25{
+    color: var(--accent);
+    font-weight: 700;
 }
 
 /* ---------- Banner Praxis-Werkstatt ---------- */

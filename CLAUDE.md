@@ -17,14 +17,14 @@ Tanpa framework (HTML/CSS/JS biasa) + fungsi serverless Node di `api/`, di-host 
 | `/karten` | `karten.*` | DE | Cetak Bildkarten/Ampelkarten/Auftragskarte, data hanya di localStorage |
 | `/studio` | `studio.*` | ID | Pribadi: tim AI konten Instagram + moderasi Werkstatt |
 | `/projekt` | `projekt.*` | DE | Tim Frühlingsfest (Charlie, Silvia, Yusril, Aya): tugas, budget, ide, protokol AI, presentasi AI |
-| `/ausbildung` | `ausbildung.*` | DE | Publik: Lernkarten (Leitner) + KI-Quiz, Berichtsheft + KI-Feedback, Termine, Glossar DE/ID. Data hanya di localStorage, backup JSON |
+| `/hep25` | `hep25.*`, `hep25-i18n.js` | DE/ID | Publik, tanpa nama pemilik: Lernkarten (Leitner) + KI-Quiz, Berichtsheft + KI-Feedback, Lern-Podcast (naskah AI, dibacakan `speechSynthesis`), Termine, Glossar. Data hanya di localStorage (`hep25-v1`), backup JSON. Bahasa sendiri (`hep25-lang`), konten belajar tetap Jerman |
 | `/datenschutz` | `datenschutz.html`, `legal.css` | DE | **Perbarui bila ada layanan/fitur baru yang memproses data** |
 
 API (`api/`):
 - `chat.js`: chat publik. `SYSTEM_PROMPT` berisi data CV.
 - `studio.js`: tim AI. `STYLE_GUIDE` = "Gaya Video Yusril".
 - `werkstatt.js` dan `werkstatt-admin.js`: kiriman publik dan moderasinya.
-- `ausbildung.js`: AI Ausbildungsraum (quiz, cards, bericht, begriff), tidak menyimpan teks; batas 30/jam per IP (hash) bila Redis ada.
+- `hep25.js`: AI HEP25 (quiz, cards, bericht, begriff, podcast), tidak menyimpan teks; `ui: "id"` membuat penjelasan & error berbahasa Indonesia; batas 30/jam per IP (hash) bila Redis ada; podcast memakai effort `medium` (sama seperti presentasi Projektraum, tanpa `maxDuration` khusus).
 - `projekt.js`: Projektraum, termasuk structured output untuk protokol dan presentasi.
 - `_store.js`: Redis lewat REST Upstash **atau** `REDIS_URL` (paket `redis`). Tanpa variabel database: memori untuk lokal, dan 503 di Vercel.
 
@@ -67,5 +67,5 @@ ANTHROPIC_API_KEY=x STUDIO_PASSWORD=test FRUEHLINGSFEST_PASSWORD=test PORT=3123 
 - `sanitize()` di `api/projekt.js`: batas kedalaman harus cukup untuk struktur presentasi (sekarang 6). Kalau terlalu kecil, poin slide menjadi `null`.
 - `.js .reveal.visible` menimpa `transform` saat hover. Komponen yang perlu efek angkat butuh aturan `.js .X.reveal.visible:hover`.
 - Foto hero punya atribut `width`/`height`, jadi CSS-nya butuh `height: auto` supaya tidak lonjong.
-- Menu desktop berubah menjadi ☰ di ≤1360px. Cek ulang kalau menambah item menu (tes dalam 3 bahasa).
+- Menu desktop berubah menjadi ☰ di ≤1360px; di 1361–1440px jarak menu dirapatkan supaya item HEP25 muat. Cek ulang kalau menambah item menu (tes dalam 3 bahasa, terutama DE dan ID).
 - Di Playwright, foto hero dan kartu yang bergerak terus perlu `click({ force: true })`.

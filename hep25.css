@@ -1,4 +1,4 @@
-/* Ausbildungsraum. Memakai token & komponen dari style.css dan werkstatt.css */
+/* HEP25. Memakai token & komponen dari style.css dan werkstatt.css */
 .sr-only{
     position: absolute;
     width: 1px;
@@ -554,10 +554,116 @@
 }
 @keyframes spin{ to{ transform: rotate(360deg); } }
 
+
+/* ---------- Podcast ---------- */
+.pod-grid{ grid-template-columns: 1fr 1.1fr; }
+.pod-list{
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    max-height: 40rem;
+    overflow: auto;
+}
+.pod-item{
+    display: flex;
+    gap: 1.2rem;
+    align-items: center;
+    padding: 1.2rem 1.4rem;
+    border-radius: 1.4rem;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+}
+.pod-item:hover,
+.pod-item.active{ border-color: var(--primary); }
+.pod-item .ri-body{ flex: 1; min-width: 0; }
+.pod-item strong{ display: block; font-size: 1.45rem; }
+.pod-item small{ color: var(--muted); font-size: 1.25rem; }
+.pod-icon{ font-size: 2.4rem; }
+.pod-player{
+    position: sticky;
+    top: 9rem;
+    animation: pop-in 0.4s ease both;
+}
+.pod-player[hidden]{ display: none; }
+.pod-cover{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.4rem;
+    height: 12rem;
+    margin-bottom: 1.8rem;
+    border-radius: 1.8rem;
+    background: linear-gradient(135deg, var(--primary), var(--grad-end));
+    color: #fff;
+}
+.pod-cover span{ font-size: 5rem; }
+.pod-cover b{ font-size: 3.6rem; font-weight: 800; letter-spacing: -0.02em; }
+.pod-player h3{ margin-bottom: 0.4rem; }
+.pod-summary{ font-size: 1.45rem; margin: 1rem 0 1.6rem; }
+.pod-controls{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+.pod-speed{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.35rem;
+    color: var(--muted);
+}
+.pod-speed select{
+    font: inherit;
+    font-size: 1.4rem;
+    padding: 0.5rem 0.8rem;
+    border-radius: 1rem;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+}
+.pod-script{
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    max-height: 46rem;
+    overflow: auto;
+    margin: 1.4rem 0 1.6rem;
+    padding-right: 0.4rem;
+}
+.pod-line{
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    max-width: 88%;
+    padding: 1rem 1.4rem;
+    border-radius: 1.4rem 1.4rem 1.4rem 0.4rem;
+    background: var(--surface-2);
+    border: 1.5px solid transparent;
+    font-size: 1.45rem;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+.pod-line.s2{
+    align-self: flex-end;
+    border-radius: 1.4rem 1.4rem 0.4rem 1.4rem;
+    background: var(--accent-soft);
+}
+.pod-line b{ font-size: 1.2rem; color: var(--primary); }
+.pod-line.s2 b{ color: var(--accent); }
+.pod-line.speaking{ border-color: var(--primary); background: var(--primary-soft); }
+
 /* ---------- Responsif ---------- */
 @media (max-width: 991px){
     .ab-dash{ width: 100%; max-width: 52rem; order: 0; text-align: left; }
-    .ab-grid{ grid-template-columns: 1fr; }
+    .ab-grid,
+    .pod-grid{ grid-template-columns: 1fr; }
+    .pod-player{ position: static; }
 }
 @media (max-width: 560px){
     .panel{ padding: 2rem; }
